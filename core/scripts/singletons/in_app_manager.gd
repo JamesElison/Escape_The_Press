@@ -54,6 +54,11 @@ func _ready() -> void:
 	else:
 		push_warning("Singleton 'GodotGooglePlayBilling' não encontrado neste ambiente.")
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		if payment_plugin and _is_ready_to_purchase:
+			payment_plugin.queryPurchases("inapp", false)
+
 func _connect_billing_signals() -> void:
 	if not payment_plugin:
 		return
@@ -72,19 +77,26 @@ func _connect_billing_signals() -> void:
 
 	if payment_plugin.has_signal("on_purchase_updated") and not payment_plugin.on_purchase_updated.is_connected(_on_purchases_updated_any):
 		payment_plugin.on_purchase_updated.connect(_on_purchases_updated_any)
+	if payment_plugin.has_signal("purchase_updated") and not payment_plugin.purchase_updated.is_connected(_on_purchases_updated_any):
+		payment_plugin.purchase_updated.connect(_on_purchases_updated_any)
 	elif payment_plugin.has_signal("purchases_updated") and not payment_plugin.purchases_updated.is_connected(_on_purchases_updated_any):
 		payment_plugin.purchases_updated.connect(_on_purchases_updated_any)
 
 	if payment_plugin.has_signal("query_purchases_response") and not payment_plugin.query_purchases_response.is_connected(_on_query_purchases_response_any):
 		payment_plugin.query_purchases_response.connect(_on_query_purchases_response_any)
 
+	if payment_plugin.has_signal("acknowledge_purchase_response") and not payment_plugin.acknowledge_purchase_response.is_connected(_on_acknowledge_purchase_response):
+		payment_plugin.acknowledge_purchase_response.connect(_on_acknowledge_purchase_response)
+
 func _init_and_connect_billing() -> void:
 	if not payment_plugin:
 		return
 
 	print("[IAP] Chamando initPlugin() e startConnection()...")
-	payment_plugin.initPlugin()
-	payment_plugin.startConnection()
+	if payment_plugin.has_method("initPlugin"):
+		payment_plugin.initPlugin()
+	if payment_plugin.has_method("startConnection"):
+		payment_plugin.startConnection()
 
 func _on_connect_error(response_code: int, debug_message: String) -> void:
 	_is_ready_to_purchase = false
@@ -106,6 +118,9 @@ func _on_connected(_arg1 = null, _arg2 = null) -> void:
 
 func _on_product_details_response(response: Dictionary) -> void:
 	print("[IAP] query_product_details_response: ", response)
+
+func _on_acknowledge_purchase_response(response: Dictionary) -> void:
+	print("[IAP] acknowledge_purchase_response: ", response)
 
 func get_launcher_product_id(launcher_id: String) -> String:
 	return str(LAUNCHER_TO_PRODUCT_ID.get(launcher_id, ""))
@@ -133,7 +148,7 @@ func buy_launcher(launcher_id: String) -> void:
 		return
 
 	if launcher_id in unlocked_iap_launchers:
-		_grant_iap_launcher(launcher_id, false)
+		_grant_iap_launcher(launcher_id, true)
 		return
 
 	if not payment_plugin or not _is_ready_to_purchase:
@@ -145,52 +160,91 @@ func buy_launcher(launcher_id: String) -> void:
 	var result = payment_plugin.purchase(product_id, "", "", false)
 	print("[IAP] Retorno de purchase(): ", result)
 
+func _extract_purchases_from_args(arg1, arg2 = null) -> Array:
+	if arg1 is Dictionary:
+		var code := int(arg1.get("response_code", arg1.get("responseCode", -1)))
+		if code == 0:
+			var list = arg1.get("purchases", [])
+			if list is Array:
+				return list
+	elif arg1 is Array:
+		return arg1
+	elif arg2 is Array:
+		if arg1 == null or int(arg1) == 0:
+			return arg2
+	return []
+
 func _on_query_purchases_response_any(arg1, arg2 = null) -> void:
 	print("[IAP] query_purchases_response: ", arg1, " | ", arg2)
-	if arg1 is Dictionary:
-		if int(arg1.get("response_code", -1)) == 0:
-			var purchases: Array = arg1.get("purchases", [])
-			_process_purchases_list(purchases)
-	elif arg2 is Array:
-		if int(arg1) == 0:
-			_process_purchases_list(arg2)
+	var purchases := _extract_purchases_from_args(arg1, arg2)
+	if not purchases.is_empty():
+		_process_purchases_list(purchases)
 
 func _on_purchases_updated_any(arg1, arg2 = null) -> void:
 	print("[IAP] on_purchase_updated: ", arg1, " | ", arg2)
-	if arg1 is Dictionary:
-		if int(arg1.get("response_code", -1)) == 0:
-			var purchases: Array = arg1.get("purchases", [])
-			_process_purchases_list(purchases)
-	elif arg1 is Array:
-		_process_purchases_list(arg1)
-	elif arg2 is Array:
-		if arg1 == null or int(arg1) == 0:
-			_process_purchases_list(arg2)
+	var purchases := _extract_purchases_from_args(arg1, arg2)
+	if not purchases.is_empty():
+		_process_purchases_list(purchases)
+	elif payment_plugin and _is_ready_to_purchase:
+		payment_plugin.queryPurchases("inapp", false)
+
+func _get_purchase_state(purchase: Dictionary) -> int:
+	if purchase.has("purchase_state"):
+		return int(purchase["purchase_state"])
+	if purchase.has("purchaseState"):
+		return int(purchase["purchaseState"])
+	return -1
+
+func _get_purchase_products(purchase: Dictionary) -> Array:
+	var raw_products = purchase.get("products", purchase.get("productIds", purchase.get("skus", [])))
+	var result: Array = []
+	if raw_products is Array or raw_products is PackedStringArray:
+		for p in raw_products:
+			result.append(str(p))
+	return result
+
+func _is_purchase_acknowledged(purchase: Dictionary) -> bool:
+	if purchase.has("is_acknowledged"):
+		return bool(purchase["is_acknowledged"])
+	if purchase.has("isAcknowledged"):
+		return bool(purchase["isAcknowledged"])
+	return false
+
+func _get_purchase_token(purchase: Dictionary) -> String:
+	if purchase.has("purchase_token"):
+		return str(purchase["purchase_token"])
+	if purchase.has("purchaseToken"):
+		return str(purchase["purchaseToken"])
+	return ""
 
 func _process_purchases_list(purchases: Array) -> void:
+	print("[IAP] Processando lista de compras. Quantidade: ", purchases.size())
 	var found_ad_free := false
 
 	for purchase in purchases:
 		if not (purchase is Dictionary):
 			continue
 
-		var state := int(purchase.get("purchase_state", -1))
+		var state := _get_purchase_state(purchase)
+		var products := _get_purchase_products(purchase)
+		var is_ack := _is_purchase_acknowledged(purchase)
+		var token := _get_purchase_token(purchase)
+		print("[IAP] Compra item -> state=", state, " | ack=", is_ack, " | products=", products)
+
+		# 1 = PURCHASED no BillingClient do Google Play
 		if state != 1:
 			continue
 
-		var products: Array = purchase.get("products", [])
-		var is_ack := bool(purchase.get("is_acknowledged", false))
-		var token := str(purchase.get("purchase_token", ""))
-
 		if REMOVE_ADS_PRODUCT_ID in products:
 			found_ad_free = true
-			if not is_ack and token != "" and payment_plugin:
+			if not is_ack and token != "" and payment_plugin and payment_plugin.has_method("acknowledgePurchase"):
+				print("[IAP] Confirmando (acknowledgePurchase) remove_ads...")
 				payment_plugin.acknowledgePurchase(token)
 
-		for product_id in products:
-			var prod_str := str(product_id)
+		for prod_str in products:
 			if PRODUCT_ID_TO_LAUNCHER.has(prod_str):
-				if not is_ack and token != "" and payment_plugin:
+				if not is_ack and token != "" and payment_plugin and payment_plugin.has_method("acknowledgePurchase"):
+					print("[IAP] Confirmando (acknowledgePurchase) lançador: ", prod_str)
 					payment_plugin.acknowledgePurchase(token)
 				var launcher_id := str(PRODUCT_ID_TO_LAUNCHER[prod_str])
 				var should_equip := (launcher_id == _pending_launcher_id)
@@ -218,8 +272,8 @@ func _grant_iap_launcher(launcher_id: String, equip_now: bool) -> void:
 		else:
 			GameManager.save_game_data()
 
-	if is_new or equip_now:
-		launcher_purchased.emit(launcher_id)
+	print("[IAP] Lançador concedido/sincronizado: ", launcher_id, " | equip_now=", equip_now)
+	launcher_purchased.emit(launcher_id)
 
 func _sync_game_manager_iap_launchers() -> void:
 	if not GameManager or unlocked_iap_launchers.is_empty():
@@ -239,6 +293,7 @@ func _set_ad_free_purchased(purchased: bool) -> void:
 	is_ad_free_purchased = purchased
 	save_local_purchases()
 	_sync_game_manager_premium_state()
+	print("[IAP] _set_ad_free_purchased(", purchased, ") | changed=", changed)
 	if changed and purchased:
 		ad_free_purchased.emit()
 	ad_free_state_changed.emit(is_ad_free_purchased)
