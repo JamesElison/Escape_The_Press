@@ -31,7 +31,7 @@ const PRODUCT_ID_TO_LAUNCHER := {
 	"launcher_dart": "dart"
 }
 
-var payment_plugin = null
+var payment_plugin: BillingClient = null
 var is_ad_free_purchased: bool = false
 var unlocked_iap_launchers: Array[String] = []
 var _is_ready_to_purchase: bool = false
@@ -39,20 +39,29 @@ var _pending_launcher_id: String = ""
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+
 	load_local_purchases()
 	_sync_game_manager_premium_state()
 	_sync_game_manager_iap_launchers()
 
-	var has_single := Engine.has_singleton("GodotGooglePlayBilling")
-	print("[IAP] Tem singleton GodotGooglePlayBilling? ", has_single)
+	if not Engine.has_singleton("GodotGooglePlayBilling"):
+		push_warning("Google Play Billing não encontrado.")
+		return
 
-	if has_single:
-		payment_plugin = Engine.get_singleton("GodotGooglePlayBilling")
-		print("[IAP] Plugin carregado: ", payment_plugin)
-		_connect_billing_signals()
-		_init_and_connect_billing()
-	else:
-		push_warning("Singleton 'GodotGooglePlayBilling' não encontrado neste ambiente.")
+	payment_plugin = BillingClient.new()
+	add_child(payment_plugin)
+
+	payment_plugin.connected.connect(_on_connected)
+	payment_plugin.disconnected.connect(_on_disconnected)
+	payment_plugin.connect_error.connect(_on_connect_error)
+
+	payment_plugin.query_product_details_response.connect(_on_product_details_response)
+	payment_plugin.on_purchase_updated.connect(_on_purchases_updated_any)
+	payment_plugin.query_purchases_response.connect(_on_query_purchases_response_any)
+	payment_plugin.acknowledge_purchase_response.connect(_on_acknowledge_purchase_response)
+
+	print("[IAP] Iniciando conexão pelo BillingClient...")
+	payment_plugin.start_connection()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_APPLICATION_FOCUS_IN:
