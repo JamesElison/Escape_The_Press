@@ -50,14 +50,16 @@ func _ready() -> void:
 		payment_plugin = Engine.get_singleton("GodotGooglePlayBilling")
 		print("[IAP] Plugin carregado: ", payment_plugin)
 		_connect_billing_signals()
-		_init_and_connect_billing()
+		call_deferred("_init_and_connect_billing")
 	else:
 		push_warning("Singleton 'GodotGooglePlayBilling' não encontrado neste ambiente.")
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_APPLICATION_FOCUS_IN:
-		if payment_plugin and _is_ready_to_purchase:
-			payment_plugin.queryPurchases("inapp", false)
+		if payment_plugin:
+			_refresh_ready_state()
+			if _is_ready_to_purchase and payment_plugin.has_method("queryPurchases"):
+				payment_plugin.queryPurchases("inapp", false)
 
 func _connect_billing_signals() -> void:
 	if not payment_plugin:
@@ -98,6 +100,44 @@ func _init_and_connect_billing() -> void:
 	if payment_plugin.has_method("startConnection"):
 		payment_plugin.startConnection()
 
+	await get_tree().create_timer(1.0, true).timeout
+	_refresh_ready_state()
+
+func _refresh_ready_state() -> void:
+	if not payment_plugin:
+		_is_ready_to_purchase = false
+		return
+
+	var plugin_ready := false
+	if payment_plugin.has_method("isReady"):
+		plugin_ready = bool(payment_plugin.isReady())
+	elif payment_plugin.has_method("getConnectionState"):
+		# 2 = CONNECTED no ConnectionState do BillingClient
+		plugin_ready = (int(payment_plugin.getConnectionState()) == 2)
+
+	if plugin_ready and not _is_ready_to_purchase:
+		print("[IAP] isReady() retornou true! Atualizando _is_ready_to_purchase=true")
+		_on_connected()
+	elif not plugin_ready:
+		print("[IAP] Aguardando conexão do Billing... isReady=", plugin_ready)
+
+func _ensure_ready_for_purchase() -> bool:
+	if _is_ready_to_purchase and payment_plugin:
+		return true
+	if not payment_plugin:
+		return false
+
+	_refresh_ready_state()
+	if _is_ready_to_purchase:
+		return true
+
+	print("[IAP] Tentando reconectar antes da compra via startConnection()...")
+	if payment_plugin.has_method("startConnection"):
+		payment_plugin.startConnection()
+	await get_tree().create_timer(0.8, true).timeout
+	_refresh_ready_state()
+	return _is_ready_to_purchase
+
 func _on_connect_error(response_code: int, debug_message: String) -> void:
 	_is_ready_to_purchase = false
 	print("[IAP] ERRO de conexão | código=", response_code, " | msg=", debug_message)
@@ -109,12 +149,15 @@ func _on_disconnected() -> void:
 func _on_connected(_arg1 = null, _arg2 = null) -> void:
 	_is_ready_to_purchase = true
 	print("[IAP] Conectado ao Google Play Billing! _is_ready_to_purchase=true")
-	payment_plugin.queryPurchases("inapp", false)
+	if payment_plugin:
+		if payment_plugin.has_method("queryPurchases"):
+			payment_plugin.queryPurchases("inapp", false)
 
-	var product_ids := PackedStringArray([REMOVE_ADS_PRODUCT_ID])
-	for prod_id in LAUNCHER_TO_PRODUCT_ID.values():
-		product_ids.append(str(prod_id))
-	payment_plugin.queryProductDetails(product_ids, "inapp")
+		var product_ids := PackedStringArray([REMOVE_ADS_PRODUCT_ID])
+		for prod_id in LAUNCHER_TO_PRODUCT_ID.values():
+			product_ids.append(str(prod_id))
+		if payment_plugin.has_method("queryProductDetails"):
+			payment_plugin.queryProductDetails(product_ids, "inapp")
 
 func _on_product_details_response(response: Dictionary) -> void:
 	print("[IAP] query_product_details_response: ", response)
@@ -131,7 +174,8 @@ func buy_ad_free() -> void:
 		_set_ad_free_purchased(true)
 		return
 
-	if not payment_plugin or not _is_ready_to_purchase:
+	var ready := await _ensure_ready_for_purchase()
+	if not payment_plugin or not ready:
 		push_warning("Google Play Billing ainda não conectado ou indisponível neste ambiente.")
 		return
 
@@ -151,7 +195,8 @@ func buy_launcher(launcher_id: String) -> void:
 		_grant_iap_launcher(launcher_id, true)
 		return
 
-	if not payment_plugin or not _is_ready_to_purchase:
+	var ready := await _ensure_ready_for_purchase()
+	if not payment_plugin or not ready:
 		push_warning("Google Play Billing ainda não conectado ou indisponível neste ambiente.")
 		return
 
@@ -193,10 +238,14 @@ func _get_purchase_state(purchase: Dictionary) -> int:
 		return int(purchase["purchase_state"])
 	if purchase.has("purchaseState"):
 		return int(purchase["purchaseState"])
+	if purchase.has("original_json"):
+		var raw_json = JSON.parse_string(str(purchase["original_json"]))
+		if raw_json is Dictionary and raw_json.has("purchaseState"):
+			return int(raw_json["purchaseState"])
 	return -1
 
 func _get_purchase_products(purchase: Dictionary) -> Array:
-	var raw_products = purchase.get("products", purchase.get("productIds", purchase.get("skus", [])))
+	var raw_products = purchase.get("product_ids", purchase.get("products", purchase.get("productIds", purchase.get("skus", []))))
 	var result: Array = []
 	if raw_products is Array or raw_products is PackedStringArray:
 		for p in raw_products:
@@ -231,8 +280,8 @@ func _process_purchases_list(purchases: Array) -> void:
 		var token := _get_purchase_token(purchase)
 		print("[IAP] Compra item -> state=", state, " | ack=", is_ack, " | products=", products)
 
-		# 1 = PURCHASED no BillingClient do Google Play
-		if state != 1:
+		# No BillingClient JSON original, 0 = PURCHASED; em alguns wrappers, 1 = PURCHASED.
+		if state != 0 and state != 1:
 			continue
 
 		if REMOVE_ADS_PRODUCT_ID in products:
