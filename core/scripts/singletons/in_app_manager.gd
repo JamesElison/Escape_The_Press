@@ -64,14 +64,14 @@ func _ready() -> void:
 
 	load_local_purchases()
 
-	_sync_game_manager_premium_state()
-	_sync_game_manager_iap_launchers()
+	# A sincronização com o GameManager será feita depois
+	# que todos os Autoloads tiverem concluído sua inicialização.
+	call_deferred("_sync_game_manager_after_startup")
 
 	if not Engine.has_singleton("GodotGooglePlayBilling"):
 		push_warning("[IAP] Google Play Billing não encontrado.")
 		return
 
-	# Cria o wrapper oficial do plugin.
 	payment_plugin = BillingClient.new()
 	add_child(payment_plugin)
 
@@ -80,6 +80,18 @@ func _ready() -> void:
 	print("[IAP] Iniciando conexão pelo BillingClient...")
 
 	payment_plugin.start_connection()
+
+func _sync_game_manager_after_startup() -> void:
+	var gm = get_node_or_null("/root/GameManager")
+
+	if not is_instance_valid(gm):
+		push_warning("[IAP] GameManager não encontrado na inicialização.")
+		return
+
+	_sync_game_manager_premium_state()
+	_sync_game_manager_iap_launchers()
+
+	print("[IAP] Compras sincronizadas com o GameManager.")
 
 
 func _connect_billing_signals() -> void:
@@ -630,14 +642,14 @@ func _grant_iap_launcher(launcher_id: String, equip_now: bool) -> void:
 		unlocked_iap_launchers.append(launcher_id)
 		save_local_purchases()
 
-	if GameManager:
-		if not (launcher_id in GameManager.unlocked_launchers):
-			GameManager.unlocked_launchers.append(launcher_id)
+	var gm = get_node_or_null("/root/GameManager")
+
+	if is_instance_valid(gm):
+		if not launcher_id in gm.unlocked_launchers:
+			gm.unlocked_launchers.append(launcher_id)
 
 		if equip_now:
-			GameManager.equip_launcher_scenario(launcher_id)
-		else:
-			GameManager.save_game_data()
+			gm.equip_launcher_scenario(launcher_id)
 
 	print(
 		"[IAP] Lançador concedido/sincronizado: ",
@@ -650,18 +662,21 @@ func _grant_iap_launcher(launcher_id: String, equip_now: bool) -> void:
 
 
 func _sync_game_manager_iap_launchers() -> void:
-	if not GameManager or unlocked_iap_launchers.is_empty():
+	var gm = get_node_or_null("/root/GameManager")
+
+	if not is_instance_valid(gm):
 		return
 
-	var changed := false
+	if unlocked_iap_launchers.is_empty():
+		return
 
 	for launcher_id in unlocked_iap_launchers:
-		if not (launcher_id in GameManager.unlocked_launchers):
-			GameManager.unlocked_launchers.append(launcher_id)
-			changed = true
+		if not launcher_id in gm.unlocked_launchers:
+			gm.unlocked_launchers.append(launcher_id)
 
-	if changed:
-		GameManager.save_game_data()
+	# Não chamar save_game_data() aqui.
+	# A posse dos lançadores já é persistida pelo InAppManager
+	# e também pode ser restaurada pela consulta à Play Store.
 
 
 # --------------------------------------------------
@@ -690,18 +705,18 @@ func _set_ad_free_purchased(purchased: bool) -> void:
 
 
 func _sync_game_manager_premium_state() -> void:
-	if GameManager:
-		var should_be_premium := bool(
-			GameManager.is_premium or is_ad_free_purchased
-		)
+	var gm = get_node_or_null("/root/GameManager")
 
-		if is_ad_free_purchased:
-			GameManager.is_premium = true
-		elif GameManager.is_premium:
-			is_ad_free_purchased = true
+	if not is_instance_valid(gm):
+		return
 
-		if should_be_premium:
-			GameManager.save_game_data()
+	# A compra confirmada na Play Store concede o Premium.
+	if is_ad_free_purchased:
+		gm.is_premium = true
+
+	# IMPORTANTE:
+	# Não salvar o GameManager nesta função.
+	# O arquivo de progresso pertence ao GameManager.
 
 
 # --------------------------------------------------
