@@ -7,6 +7,10 @@
 [ext_resource type="FontFile" uid="uid://dnnkj3n1uuckt" path="res://core/assets/fonts/Xolonium-Regular.ttf" id="5_8pj3l"]
 [ext_resource type="PackedScene" uid="uid://48fi5ikc2tna" path="res://core/scenes/set_elements/shop_item.tscn" id="13_5cke0"]
 
+[sub_resource type="Theme" id="Theme_lqmwk"]
+default_font = ExtResource("5_8pj3l")
+default_font_size = 28
+
 [node name="ThemeShop" type="Control" unique_id=1610804757]
 process_mode = 3
 layout_mode = 3
@@ -129,3 +133,16 @@ layout_mode = 2
 [node name="ItemCard10" parent="ThemeShopScroll/ThemeShopVBox" unique_id=572369554 instance=ExtResource("13_5cke0")]
 visible = false
 layout_mode = 2
+
+[node name="ConfirmationDialog" type="ConfirmationDialog" parent="." unique_id=2000664529]
+transparent_bg = true
+oversampling_override = 1.0
+title = "CD_TITLE"
+position = Vector2i(104, 36)
+size = Vector2i(512, 332)
+transparent = true
+theme = SubResource("Theme_lqmwk")
+ok_button_text = "CD_OK"
+dialog_text = "CD_TEXT_3"
+dialog_autowrap = true
+cancel_button_text = "CD_CANCEL"

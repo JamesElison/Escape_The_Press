@@ -69,18 +69,9 @@ func _on_action_button_pressed() -> void:
 			item_accepted_sound.play()
 		equip_requested.emit(current_item_data)
 	else:
-		var price = current_item_data.get("price", 0)
-		if typeof(price) == TYPE_STRING:
-			price = 0
-			
-		# Verifica se o jogador tem moedas suficientes
-		if GameManager.coins >= price:
-			if item_accepted_sound:
-				item_accepted_sound.play()
-			buy_requested.emit(current_item_data)
-		else:
-			if item_not_accepted_sound:
-				item_not_accepted_sound.play()
+		if item_accepted_sound:
+			item_accepted_sound.play()
+		buy_requested.emit(current_item_data)
 
 # Função auxiliar para formatar milhares (ex: 35000 -> "35.000")
 func _format_number(number: int) -> String:

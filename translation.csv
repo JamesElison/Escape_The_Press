@@ -11,7 +11,7 @@ MENU_THEME_STORE_BUTTON;Theme Store;Loja de Temas;主题商店;Tienda de temas
 IS_EQUIPPED_LABEL;Using;Em Uso;使用中;En uso
 IS_UNLOCKED_PRICE;Acquired;Comprado;已购买;Comprado
 IS_UNLOCKED_LABEL;To Use;Disponível;可用;Disponible
-LOCKED_PRICE; Coins; Moedas; 金币; Monedas
+LOCKED_PRICE; Coins (or US$ 2.00);" Moedas (Ou, US$ 2,00)"; 金币（或 US$ 2.00）;" Monedas (o US$ 2,00)"
 LOCKED_LABEL;Buy;Comprar;购买;Comprar
 THEME_SHOP_TITLE_MARBLE;Marble;Bolas de Gude;玻璃弹珠;Canicas
 THEME_SHOP_TITLE_120MM;120mm;120mm;120毫米;120mm
@@ -74,4 +74,12 @@ BUY_GAME_LABEL;Remove the mandatory ads;Tire os anúncios obrigatórios;移除�
 CD_TEXT_2;"By tapping ""Confirm"", you will be directed to the Play Store to purchase the version without mandatory ads. Optional (rewarded) ads will remain available in case you want to earn extra coins or try out launchers for one round. Tap ""Confirm"" only if you understand and agree to this.";"Ao tocar em ""Confirmar"", você será direcionado à Play Store para adquirir a versão sem anúncios obrigatórios. Os anúncios opcionais (com recompensa) continuarão disponíveis caso queira ganhar moedas extras ou testar lançadores por uma rodada. Toque em ""Confirmar"" apenas se estiver ciente e de acordo.";点击“确认”后，您将被引导至 Play 商店购买无强制广告版本。可选的激励广告仍将保留，以便您在需要时赚取额外金币或试用发射器一回合。仅在您充分知晓并同意此条款时再点击“确认”。;"Al tocar ""Confirmar"", serás redirigido a la Play Store para adquirir la versión sin anuncios obligatorios. Los anuncios opcionales (con recompensa) seguirán disponibles por si deseas ganar monedas extra o probar lanzadores durante una ronda. Toca ""Confirmar"" solo si estás al tanto y de acuerdo con esto."
 BUY_GAME_LABEL_OPERATION;Purchase in progress;Compra em andamento;收购进行中;Compra en curso
 BUY_GAME_LABEL_ACQUIRED;Running paid version;Execultando versão paga;运行付费版本;Ejecutando versión de pago
-MONEY;US$;R$;¥;$
+COIN_TITLE;Choose your coin packs;Escolha seus pacotes de moedas;选择您的金币包。金币提示说明;Elige tus paquetes de monedas
+COIN_PACK;;Pacotes;;
+VALUE;;Valor;;
+BUY_WARNING_KEY;;;;
+BUY;Buy;Comprar;买;Comprar
+CD_TEXT_3;"By tapping ""Confirm"", you will be directed to the Play Store to purchase this launcher permanently. Proceed only if you agree.";"Ao tocar em ""Confirmar"", você será direcionado à Play Store para adquirir este lançador de forma permanente. Prossiga apenas se estiver de acordo.";点击“确认”后，您将前往 Play 商店永久购买此发射器。仅在您同意的情况下继续。;"Al tocar en ""Confirmar"", serás dirigido a Play Store para adquirir este lanzador de forma permanente. Continúa solo si estás de acuerdo."
+;;;;
+;;;;
+;;;;

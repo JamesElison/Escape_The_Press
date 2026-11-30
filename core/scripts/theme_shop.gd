@@ -4,9 +4,14 @@ signal opened
 signal closed
 
 const SHOP_ITEM_SCENE = preload("res://core/scenes/set_elements/shop_item.tscn")
+const COIN_UNLOCK_PRICE := 100000
 
 @onready var theme_shop_music = $ThemeShopMusic
 @onready var vbox_container = $ThemeShopScroll/ThemeShopVBox
+@onready var confirmation_dialog = $ConfirmationDialog
+
+var _pending_purchase_item: Dictionary = {}
+var _confirm_countdown_token: int = 0
 
 var items_catalog: Array[Dictionary] = [
 	{
@@ -87,6 +92,17 @@ func _ready() -> void:
 	
 	if not "marble" in GameManager.unlocked_launchers:
 		GameManager.unlocked_launchers.append("marble")
+
+	if is_instance_valid(confirmation_dialog):
+		if not confirmation_dialog.confirmed.is_connected(_on_confirmation_dialog_confirmed):
+			confirmation_dialog.confirmed.connect(_on_confirmation_dialog_confirmed)
+		if not confirmation_dialog.canceled.is_connected(_on_confirmation_dialog_canceled):
+			confirmation_dialog.canceled.connect(_on_confirmation_dialog_canceled)
+
+	var iap := get_node_or_null("/root/InAppManager")
+	if is_instance_valid(iap) and iap.has_signal("launcher_purchased"):
+		if not iap.launcher_purchased.is_connected(_on_iap_launcher_purchased):
+			iap.launcher_purchased.connect(_on_iap_launcher_purchased)
 		
 	populate_shop()
 
@@ -113,8 +129,8 @@ func refresh_all_items() -> void:
 			child.update_state()
 
 func _on_item_buy_requested(item_data: Dictionary) -> void:
-	var price = item_data.get("price", 0)
-	var item_id = item_data.get("id", "")
+	var price = item_data.get("price", COIN_UNLOCK_PRICE)
+	var item_id: String = str(item_data.get("id", ""))
 	
 	if GameManager.is_choosing_temporary_launcher:
 		_apply_bonus_temporary_launcher_and_enter_level(item_id)
@@ -122,21 +138,108 @@ func _on_item_buy_requested(item_data: Dictionary) -> void:
 	
 	# Garanta que preços "N/A" ou string não quebrem a lógica caso passem por aqui
 	if typeof(price) == TYPE_STRING:
-		price = 0
-		
-	if GameManager.remove_coins(price):
-		if not item_id in GameManager.unlocked_launchers:
-			GameManager.unlocked_launchers.append(item_id)
-			
-		GameManager.equip_launcher_scenario(item_id)
-		refresh_all_items()
-		EventBus.launcher_changed.emit(item_id)
+		price = COIN_UNLOCK_PRICE
+
+	var coin_cost := int(price)
+
+	# Se tiver >= 100.000 moedas, compra diretamente com moedas sem abrir confirmação de IAP
+	if GameManager.coins >= coin_cost:
+		if GameManager.remove_coins(coin_cost):
+			_complete_launcher_unlock_and_equip(item_id)
+		return
+
+	# Se tiver < 100.000 moedas, abre a caixa de confirmação com trava de contagem de 10 a 0
+	_pending_purchase_item = item_data.duplicate()
+	if is_instance_valid(confirmation_dialog):
+		_confirm_countdown_token += 1
+		var current_token := _confirm_countdown_token
+
+		confirmation_dialog.cancel_button_text = tr("CD_CANCEL")
+
+		var ok_btn: Button = confirmation_dialog.get_ok_button()
+		if is_instance_valid(ok_btn):
+			ok_btn.disabled = true
+			ok_btn.text = "10"
+		else:
+			confirmation_dialog.ok_button_text = "10"
+
+		confirmation_dialog.popup_centered()
+
+		for count in ["10", "9", "8", "7", "6", "5", "4", "3", "2", "1", "0"]:
+			if current_token != _confirm_countdown_token or not is_instance_valid(confirmation_dialog) or not confirmation_dialog.visible:
+				return
+			if is_instance_valid(ok_btn):
+				ok_btn.disabled = true
+				ok_btn.text = count
+			else:
+				confirmation_dialog.ok_button_text = count
+			await get_tree().create_timer(1.0, true).timeout
+
+		if current_token != _confirm_countdown_token or not is_instance_valid(confirmation_dialog) or not confirmation_dialog.visible:
+			return
+		if is_instance_valid(ok_btn):
+			ok_btn.text = tr("CD_OK")
+			ok_btn.disabled = false
+		else:
+			confirmation_dialog.ok_button_text = tr("CD_OK")
+	else:
+		_on_confirmation_dialog_confirmed()
+
+func _on_confirmation_dialog_confirmed() -> void:
+	_confirm_countdown_token += 1
+	var ok_btn: Button = confirmation_dialog.get_ok_button() if is_instance_valid(confirmation_dialog) else null
+	if is_instance_valid(ok_btn):
+		ok_btn.disabled = false
+
+	var item_id: String = str(_pending_purchase_item.get("id", ""))
+	_pending_purchase_item.clear()
+
+	if item_id == "":
+		return
+
+	var iap := get_node_or_null("/root/InAppManager")
+	if is_instance_valid(iap) and iap.has_method("buy_launcher"):
+		iap.buy_launcher(item_id)
+	else:
+		push_warning("InAppManager indisponível para compra de lançador.")
+
+func _on_confirmation_dialog_canceled() -> void:
+	_confirm_countdown_token += 1
+	var ok_btn: Button = confirmation_dialog.get_ok_button() if is_instance_valid(confirmation_dialog) else null
+	if is_instance_valid(ok_btn):
+		ok_btn.disabled = false
+	_pending_purchase_item.clear()
+	if is_instance_valid(confirmation_dialog):
+		confirmation_dialog.hide()
+
+func _on_iap_launcher_purchased(launcher_id: String) -> void:
+	if launcher_id == "":
+		return
+	if not (launcher_id in GameManager.unlocked_launchers):
+		GameManager.unlocked_launchers.append(launcher_id)
+	GameManager.equip_launcher_scenario(launcher_id)
+	refresh_all_items()
+	EventBus.launcher_changed.emit(launcher_id)
+	if visible:
 		await get_tree().create_timer(0.3).timeout
 		close()
 		_reload_game_play_area()
 
+func _complete_launcher_unlock_and_equip(item_id: String) -> void:
+	if item_id == "":
+		return
+	if not (item_id in GameManager.unlocked_launchers):
+		GameManager.unlocked_launchers.append(item_id)
+		
+	GameManager.equip_launcher_scenario(item_id)
+	refresh_all_items()
+	EventBus.launcher_changed.emit(item_id)
+	await get_tree().create_timer(0.3).timeout
+	close()
+	_reload_game_play_area()
+
 func _on_item_equip_requested(item_data: Dictionary) -> void:
-	var item_id = item_data.get("id", "")
+	var item_id: String = str(item_data.get("id", ""))
 	
 	if GameManager.is_choosing_temporary_launcher:
 		_apply_bonus_temporary_launcher_and_enter_level(item_id)
@@ -182,6 +285,7 @@ func toggle_shop() -> void:
 		open()
 
 func open() -> void:
+	_pending_purchase_item.clear()
 	if theme_shop_music:
 		theme_shop_music.play()
 	populate_shop()
@@ -191,6 +295,10 @@ func open() -> void:
 	opened.emit()
 
 func close() -> void:
+	_confirm_countdown_token += 1
+	_pending_purchase_item.clear()
+	if is_instance_valid(confirmation_dialog):
+		confirmation_dialog.hide()
 	GameManager.is_choosing_temporary_launcher = false
 	if theme_shop_music:
 		theme_shop_music.stop()
