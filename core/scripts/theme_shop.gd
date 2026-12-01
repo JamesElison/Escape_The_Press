@@ -107,6 +107,8 @@ func _ready() -> void:
 	populate_shop()
 
 func populate_shop() -> void:
+	if not is_instance_valid(vbox_container):
+		return
 	for child in vbox_container.get_children():
 		child.queue_free()
 		
@@ -124,8 +126,10 @@ func populate_shop() -> void:
 		item_node.equip_requested.connect(_on_item_equip_requested)
 
 func refresh_all_items() -> void:
+	if not is_instance_valid(vbox_container):
+		return
 	for child in vbox_container.get_children():
-		if child.has_method("update_state"):
+		if is_instance_valid(child) and child.has_method("update_state"):
 			child.update_state()
 
 func _on_item_buy_requested(item_data: Dictionary) -> void:
@@ -167,6 +171,8 @@ func _on_item_buy_requested(item_data: Dictionary) -> void:
 
 		for count in ["10", "9", "8", "7", "6", "5", "4", "3", "2", "1", "0"]:
 			if current_token != _confirm_countdown_token or not is_instance_valid(confirmation_dialog) or not confirmation_dialog.visible:
+				return
+			if not is_inside_tree():
 				return
 			if is_instance_valid(ok_btn):
 				ok_btn.disabled = true
@@ -220,8 +226,10 @@ func _on_iap_launcher_purchased(launcher_id: String) -> void:
 	GameManager.equip_launcher_scenario(launcher_id)
 	refresh_all_items()
 	EventBus.launcher_changed.emit(launcher_id)
-	if visible:
-		await get_tree().create_timer(0.3).timeout
+	if visible and is_inside_tree():
+		await get_tree().create_timer(0.3, true).timeout
+		if not is_instance_valid(self) or not is_inside_tree():
+			return
 		close()
 		_reload_game_play_area()
 
@@ -234,7 +242,10 @@ func _complete_launcher_unlock_and_equip(item_id: String) -> void:
 	GameManager.equip_launcher_scenario(item_id)
 	refresh_all_items()
 	EventBus.launcher_changed.emit(item_id)
-	await get_tree().create_timer(0.3).timeout
+	if is_inside_tree():
+		await get_tree().create_timer(0.3, true).timeout
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
 	close()
 	_reload_game_play_area()
 
@@ -252,6 +263,8 @@ func _on_item_equip_requested(item_data: Dictionary) -> void:
 	_reload_game_play_area()
 
 func _reload_game_play_area() -> void:
+	if not is_inside_tree():
+		return
 	# Recarrega a cena atual para aplicar as alterações de visual do novo lançador
 	get_tree().paused = false
 	get_tree().reload_current_scene()
@@ -267,14 +280,19 @@ func _apply_bonus_temporary_launcher_and_enter_level(item_id: String) -> void:
 	refresh_all_items()
 	EventBus.launcher_changed.emit(item_id)
 	
-	if theme_shop_music and theme_shop_music.playing:
+	if is_instance_valid(theme_shop_music) and theme_shop_music.playing:
 		theme_shop_music.stop()
 		
 	hide()
-	get_tree().paused = false
+	if is_inside_tree():
+		get_tree().paused = false
 	closed.emit()
 	
-	await get_tree().create_timer(0.2).timeout
+	if not is_inside_tree():
+		return
+	await get_tree().create_timer(0.2, true).timeout
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
 	get_tree().change_scene_to_file("res://core/scenes/levels/level.tscn")
 
 
@@ -285,8 +303,10 @@ func toggle_shop() -> void:
 		open()
 
 func open() -> void:
+	if not is_inside_tree():
+		return
 	_pending_purchase_item.clear()
-	if theme_shop_music:
+	if is_instance_valid(theme_shop_music) and not GameManager.is_bgm_muted:
 		theme_shop_music.play()
 	populate_shop()
 	refresh_all_items()
@@ -300,8 +320,9 @@ func close() -> void:
 	if is_instance_valid(confirmation_dialog):
 		confirmation_dialog.hide()
 	GameManager.is_choosing_temporary_launcher = false
-	if theme_shop_music:
+	if is_instance_valid(theme_shop_music):
 		theme_shop_music.stop()
 	hide()
-	get_tree().paused = false
+	if is_inside_tree():
+		get_tree().paused = false
 	closed.emit()

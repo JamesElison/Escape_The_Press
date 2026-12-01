@@ -56,14 +56,22 @@ func _ready() -> void:
 	# Verifica e gerencia a visibilidade do portal_energy_stop na casa 45
 	_check_portal_energy_stop_visibility()
 	
+	if not is_inside_tree():
+		return
 	await get_tree().process_frame
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
 	await get_tree().process_frame
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
 	
 	# Se acabou de vencer o nível 45, o player deve começar na parada 45 antes de ir para o portal
 	if GameManager.just_beat_final_level:
 		place_player_at_stop(45)
 		update_camera_to_player()
 		await get_tree().create_timer(0.4).timeout
+		if not is_instance_valid(self) or not is_inside_tree():
+			return
 		_trigger_portal_sequence()
 		return
 	
@@ -77,6 +85,8 @@ func _ready() -> void:
 		
 	if current_level > 1 and previous_level != current_level:
 		await get_tree().create_timer(0.4).timeout
+		if not is_instance_valid(self) or not is_inside_tree():
+			return
 		move_player_to_stop(current_level, 2.0)
 
 	# Conecta os sinais de map_player:
@@ -85,6 +95,11 @@ func _ready() -> void:
 			map_player.arrived_at_stop.connect(arrived_at_stop)
 		if not map_player.in_transit.is_connected(in_transit):
 			map_player.in_transit.connect(in_transit)
+
+func _exit_tree() -> void:
+	if is_instance_valid(AdManager) and AdManager.has_signal("rewarded_earned"):
+		if AdManager.rewarded_earned.is_connected(_on_launcher_rewarded_earned):
+			AdManager.rewarded_earned.disconnect(_on_launcher_rewarded_earned)
 
 
 func _check_portal_energy_stop_visibility() -> void:
@@ -133,11 +148,13 @@ func setup_and_position_stops() -> void:
 # Posiciona o jogador instantaneamente
 func place_player_at_stop(stop_number: int) -> void:
 	var target_sprite = get_stop_by_number(stop_number)
-	if target_sprite:
+	if target_sprite and is_instance_valid(map_player):
 		map_player.position = target_sprite.position
 
 # Move o jogador com rotação, interpolação suave (flutuação) e rola a tela junto
 func move_player_to_stop(stop_number: int, duration: float = 2.0) -> void:
+	if not is_inside_tree() or not is_instance_valid(map_player) or not is_instance_valid(scroll_container):
+		return
 	var target_sprite = get_stop_by_number(stop_number)
 	if not target_sprite:
 		return
@@ -156,7 +173,7 @@ func move_player_to_stop(stop_number: int, duration: float = 2.0) -> void:
 
 # Sequência especial ao vencer o nível 45: Vai até o portal e entra nele
 func _trigger_portal_sequence() -> void:
-	if not portal_sprite:
+	if not is_inside_tree() or not is_instance_valid(portal_sprite) or not is_instance_valid(map_player):
 		return
 		
 	if map_bgm and not GameManager.is_bgm_muted and not map_bgm.playing:
@@ -174,6 +191,8 @@ func _trigger_portal_sequence() -> void:
 	tween.tween_property(map_player, "rotation", target_rotation, 0.4)
 	
 	await tween.finished
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
 	
 	# 2. Direciona-se até o portal vagarosamente (2.0 segundos)
 	var move_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -181,12 +200,16 @@ func _trigger_portal_sequence() -> void:
 	move_tween.tween_property(scroll_container, "scroll_vertical", target_scroll, 2.0)
 	
 	await move_tween.finished
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
 	
 	# 3. Entrou no portal: toca áudio end_map e animação hud_fade_anim ("end_map")
 	if is_instance_valid(map_player):
 		map_player.enter_the_level_anim()
 	
 	await get_tree().create_timer(1.0).timeout
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
 	
 	if map_bgm and map_bgm.playing:
 		AudioManager.stop_with_fade_out(map_bgm, 1.0)
@@ -194,35 +217,50 @@ func _trigger_portal_sequence() -> void:
 	if end_map_bgm and not GameManager.is_bgm_muted:
 		end_map_bgm.play()
 		await end_map_bgm.finished
+		if not is_instance_valid(self) or not is_inside_tree():
+			return
 		
 	if hud_fade_anim:
 		hud_fade_anim.play("fade_out")
 		await hud_fade_anim.animation_finished
+		if not is_instance_valid(self) or not is_inside_tree():
+			return
 		
 	# 4. Agora sim, aplica a virada de cenário real no GameManager e vai para o card
 	GameManager.finalize_cycle_advancement()
 	get_tree().change_scene_to_file("res://core/scenes/levels/card.tscn")
 
 func get_stop_by_number(number: int) -> Node2D:
+	if not is_instance_valid(stop_container):
+		return null
 	var node_name = "StopSprite_" + str(number)
 	return stop_container.get_node_or_null(node_name) as Node2D
 
 func update_camera_to_player() -> void:
+	if not is_instance_valid(map_player) or not is_instance_valid(scroll_container):
+		return
 	var target_y = map_player.position.y - (scroll_container.size.y / 2.0)
 	scroll_container.scroll_vertical = int(target_y)
 
 # Ao clicar no botão "Jogar"
 func _on_play_game_button_pressed() -> void:
+	if not is_inside_tree():
+		return
 	if map_player_stoped:
 		if GameManager:
 			GameManager.set_level_from_stop(current_level)
-		map_player.enter_the_level_anim()
+		if is_instance_valid(map_player):
+			map_player.enter_the_level_anim()
 		await get_tree().create_timer(1.0).timeout
+		if not is_instance_valid(self) or not is_inside_tree():
+			return
 		get_tree().change_scene_to_file("res://core/scenes/levels/level.tscn")
 	else:
 		return
 
 func arrived_at_stop(_stop_area: Area2D) -> void:
+	if not is_inside_tree():
+		return
 	map_player_stoped = true
 	
 	# --- ANÚNCIOS POR MARCO DE CASA (MAPA) ---
@@ -247,6 +285,8 @@ func in_transit(_stop_area: Area2D) -> void:
 
 # --- POPUP PARA ASSISTIR ANÚNCIO DE RECOMPENSA (GANHE 2000 MOEDAS) ---
 func _show_rewarded_ad_prompt() -> void:
+	if not is_instance_valid(confirmation_dialog):
+		return
 	confirmation_dialog.show()
 	
 	if not confirmation_dialog.confirmed.is_connected(_on_confirmation_dialog_confirmed):
@@ -258,6 +298,8 @@ func _show_rewarded_ad_prompt() -> void:
 
 # --- POPUP PARA ASSISTIR ANÚNCIO DE RECOMPENSA (ESCOLHA O LAUNCHER POR UMA RODADA)---
 func _show_rewarded_ad_prompt_2() -> void:
+	if not is_instance_valid(confirmation_dialog_2):
+		return
 	confirmation_dialog_2.show()
 	
 	if not confirmation_dialog_2.confirmed.is_connected(_on_confirmation_dialog_2_confirmed):
@@ -277,6 +319,8 @@ func _on_confirmation_dialog_canceled() -> void:
 	_disconnect_confirmation_signals()
 
 func _disconnect_confirmation_signals() -> void:
+	if not is_instance_valid(confirmation_dialog):
+		return
 	if confirmation_dialog.confirmed.is_connected(_on_confirmation_dialog_confirmed):
 		confirmation_dialog.confirmed.disconnect(_on_confirmation_dialog_confirmed)
 	if confirmation_dialog.canceled.is_connected(_on_confirmation_dialog_canceled):
@@ -286,7 +330,9 @@ func _on_confirmation_dialog_2_confirmed() -> void:
 	GameManager.save_game_data()
 	_disconnect_confirmation_2_signals()
 	
-	if AdManager.has_signal("rewarded_earned") and not AdManager.rewarded_earned.is_connected(_on_launcher_rewarded_earned):
+	if AdManager.has_signal("rewarded_earned"):
+		if AdManager.rewarded_earned.is_connected(_on_launcher_rewarded_earned):
+			AdManager.rewarded_earned.disconnect(_on_launcher_rewarded_earned)
 		AdManager.rewarded_earned.connect(_on_launcher_rewarded_earned, CONNECT_ONE_SHOT)
 		
 	AdManager.show_rewarded("launcher_choice")
@@ -296,6 +342,8 @@ func _on_confirmation_dialog_2_canceled() -> void:
 	_disconnect_confirmation_2_signals()
 
 func _disconnect_confirmation_2_signals() -> void:
+	if not is_instance_valid(confirmation_dialog_2):
+		return
 	if confirmation_dialog_2.confirmed.is_connected(_on_confirmation_dialog_2_confirmed):
 		confirmation_dialog_2.confirmed.disconnect(_on_confirmation_dialog_2_confirmed)
 	if confirmation_dialog_2.canceled.is_connected(_on_confirmation_dialog_2_canceled):
@@ -304,8 +352,13 @@ func _disconnect_confirmation_2_signals() -> void:
 func _on_launcher_rewarded_earned(purpose: String) -> void:
 	if purpose != "launcher_choice":
 		return
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
 		
 	GameManager.is_choosing_temporary_launcher = true
+	
+	if map_bgm and map_bgm.playing:
+		map_bgm.stop()
 	
 	var shop_node: Node = get_node_or_null("MapHUD/ThemeShop")
 	if not is_instance_valid(shop_node):
@@ -318,12 +371,13 @@ func _on_launcher_rewarded_earned(purpose: String) -> void:
 			parent_target = self
 		parent_target.add_child(shop_node)
 		
-	if is_instance_valid(shop_node):
+	if is_instance_valid(shop_node) and shop_node.is_inside_tree():
 		if shop_node.has_method("open"):
 			shop_node.open()
 		else:
 			shop_node.show()
-			get_tree().paused = true
+			if is_inside_tree():
+				get_tree().paused = true
 
 
 # --- SORTEIO E AVISO DE LANÇADOR TEMPORÁRIO (CASAS 10, 20, 30, 40) ---
@@ -344,7 +398,7 @@ func _trigger_temporary_launcher_bonus() -> void:
 		if launcher_data and launcher_data.launcher_name != "":
 			launcher_title = tr(launcher_data.launcher_name)
 
-	if message_label:
+	if is_instance_valid(message_label):
 		message_label.text = tr("CONGRATULATIONS_YOU") + " " + launcher_title
 		message_label.show()
 

@@ -1,7 +1,6 @@
 extends Control
 
 @onready var coin_label = $CoinLabel
-@onready var animated_sprite = $AnimatedSprite2D
 
 var previous_coins: int = 0
 var color_tween: Tween
@@ -9,20 +8,30 @@ var original_font_color: Color
 
 func _ready() -> void:
 	# Inicia puxando o valor atual da conta permanente do jogador
-	previous_coins = GameManager.coins
+	if GameManager:
+		previous_coins = GameManager.coins
 	
 	# Salva a cor original do label logo no início da cena
-	if coin_label:
+	if is_instance_valid(coin_label):
 		if coin_label.has_theme_color_override("font_color"):
 			original_font_color = coin_label.get_theme_color("font_color")
 		else:
 			original_font_color = Color(1, 1, 1) # Fallback para branco caso não tenha override
 			
-	EventBus.coins_updated.connect(update_coin_display)
-	update_coin_display(GameManager.coins)
+	if EventBus and not EventBus.coins_updated.is_connected(update_coin_display):
+		EventBus.coins_updated.connect(update_coin_display)
+	update_coin_display(GameManager.coins if GameManager else 0)
+
+func _exit_tree() -> void:
+	if color_tween and color_tween.is_valid():
+		color_tween.kill()
+	if EventBus and EventBus.coins_updated.is_connected(update_coin_display):
+		EventBus.coins_updated.disconnect(update_coin_display)
 
 func update_coin_display(new_amount: int) -> void:
-	if coin_label:
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
+	if is_instance_valid(coin_label):
 		coin_label.text = format_number(new_amount)
 		
 		# Compara se houve aumento ou diminuição para aplicar a cor correspondente
@@ -34,7 +43,7 @@ func update_coin_display(new_amount: int) -> void:
 		previous_coins = new_amount
 
 func flash_label_color(target_color: Color) -> void:
-	if not coin_label:
+	if not is_instance_valid(coin_label) or not is_inside_tree():
 		return
 		
 	# Cancela um tween anterior se houver para evitar conflitos de cores

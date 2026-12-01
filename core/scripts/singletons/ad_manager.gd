@@ -10,7 +10,9 @@ var interstitial_ad: InterstitialAd
 var rewarded_ad: RewardedAd
 
 var interstitial_load_callback := InterstitialAdLoadCallback.new()
+var interstitial_content_callback := FullScreenContentCallback.new()
 var rewarded_load_callback := RewardedAdLoadCallback.new()
+var rewarded_content_callback := FullScreenContentCallback.new()
 var rewarded_listener := OnUserEarnedRewardListener.new()
 
 func _ready() -> void:
@@ -21,52 +23,91 @@ func _ready() -> void:
 	
 	_setup_callbacks()
 	
-	await get_tree().process_frame
-	_load_interstitial()
-	_load_rewarded()
+	if is_inside_tree():
+		await get_tree().process_frame
+	if is_instance_valid(self) and is_inside_tree():
+		_load_interstitial()
+		_load_rewarded()
 
 func _setup_callbacks() -> void:
 	# Callbacks do Interstitial
-	interstitial_load_callback.on_ad_loaded = func(ad: InterstitialAd) -> void:
-		interstitial_ad = ad
-		print("Interstitial carregado com sucesso!")
-		
-		interstitial_ad.full_screen_content_callback = FullScreenContentCallback.new()
-		interstitial_ad.full_screen_content_callback.on_ad_dismissed_full_screen_content = func() -> void:
-			interstitial_ad = null
-			_load_interstitial()
-
-	interstitial_load_callback.on_ad_failed_to_load = func(error: LoadAdError) -> void:
-		print("Falha ao carregar Interstitial: ", error.message)
+	interstitial_load_callback.on_ad_loaded = _on_interstitial_loaded
+	interstitial_load_callback.on_ad_failed_to_load = _on_interstitial_failed_to_load
+	interstitial_content_callback.on_ad_dismissed_full_screen_content = _on_interstitial_dismissed
+	interstitial_content_callback.on_ad_failed_to_show_full_screen_content = _on_interstitial_failed_to_show
 
 	# Callbacks do Rewarded
-	rewarded_load_callback.on_ad_loaded = func(ad: RewardedAd) -> void:
-		rewarded_ad = ad
-		print("Rewarded Ad carregado com sucesso!")
-		
-		rewarded_ad.full_screen_content_callback = FullScreenContentCallback.new()
-		rewarded_ad.full_screen_content_callback.on_ad_dismissed_full_screen_content = func() -> void:
-			var finished_purpose := _rewarded_purpose
-			var earned := _earned_in_current_rewarded
-			rewarded_ad = null
-			_earned_in_current_rewarded = false
-			_rewarded_purpose = "coins"
-			_load_rewarded()
-			rewarded_dismissed.emit(finished_purpose)
-			if finished_purpose == "launcher_choice":
-				rewarded_earned.emit(finished_purpose)
-			elif earned and finished_purpose != "coins":
-				rewarded_earned.emit(finished_purpose)
+	rewarded_load_callback.on_ad_loaded = _on_rewarded_loaded
+	rewarded_load_callback.on_ad_failed_to_load = _on_rewarded_failed_to_load
+	rewarded_content_callback.on_ad_dismissed_full_screen_content = _on_rewarded_dismissed
+	rewarded_content_callback.on_ad_failed_to_show_full_screen_content = _on_rewarded_failed_to_show
 
-	rewarded_load_callback.on_ad_failed_to_load = func(error: LoadAdError) -> void:
-		print("Falha ao carregar Rewarded: ", error.message)
+	# Listener de Recompensa do Rewarded
+	rewarded_listener.on_user_earned_reward = _on_user_earned_reward
 
-	# Listener de Recompensa do Rewarded (sem tipagem estrita para evitar erro de escopo)
-	rewarded_listener.on_user_earned_reward = func(reward) -> void:
-		print("Recompensa garantida pelo AdMob!")
-		_earned_in_current_rewarded = true
-		if _rewarded_purpose == "coins":
-			GameManager.grant_ad_reward()
+func _on_interstitial_loaded(ad: InterstitialAd) -> void:
+	interstitial_ad = ad
+	if interstitial_ad:
+		interstitial_ad.full_screen_content_callback = interstitial_content_callback
+	print("Interstitial carregado com sucesso!")
+
+func _on_interstitial_failed_to_load(error: LoadAdError) -> void:
+	interstitial_ad = null
+	print("Falha ao carregar Interstitial: ", error.message if error else "")
+
+func _on_interstitial_dismissed() -> void:
+	interstitial_ad = null
+	_load_interstitial()
+
+func _on_interstitial_failed_to_show(_error = null) -> void:
+	interstitial_ad = null
+	_load_interstitial()
+
+func _on_rewarded_loaded(ad: RewardedAd) -> void:
+	rewarded_ad = ad
+	if rewarded_ad:
+		rewarded_ad.full_screen_content_callback = rewarded_content_callback
+	print("Rewarded Ad carregado com sucesso!")
+
+func _on_rewarded_failed_to_load(error: LoadAdError) -> void:
+	rewarded_ad = null
+	print("Falha ao carregar Rewarded: ", error.message if error else "")
+
+func _on_rewarded_dismissed() -> void:
+	var finished_purpose := _rewarded_purpose
+	var earned := _earned_in_current_rewarded
+	rewarded_ad = null
+	_earned_in_current_rewarded = false
+	_rewarded_purpose = "coins"
+	_load_rewarded()
+	rewarded_dismissed.emit(finished_purpose)
+	if finished_purpose == "launcher_choice":
+		call_deferred("_emit_rewarded_earned_safe", finished_purpose)
+	elif earned and finished_purpose != "coins":
+		call_deferred("_emit_rewarded_earned_safe", finished_purpose)
+
+func _on_rewarded_failed_to_show(_error = null) -> void:
+	var finished_purpose := _rewarded_purpose
+	rewarded_ad = null
+	_earned_in_current_rewarded = false
+	_rewarded_purpose = "coins"
+	_load_rewarded()
+	if finished_purpose == "launcher_choice":
+		call_deferred("_emit_rewarded_earned_safe", finished_purpose)
+
+func _emit_rewarded_earned_safe(purpose: String) -> void:
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
+	await get_tree().process_frame
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
+	rewarded_earned.emit(purpose)
+
+func _on_user_earned_reward(_reward) -> void:
+	print("Recompensa garantida pelo AdMob!")
+	_earned_in_current_rewarded = true
+	if _rewarded_purpose == "coins" and is_instance_valid(GameManager):
+		GameManager.grant_ad_reward()
 
 # --- INTERSTITIAL (Derrotas e Vitórias) ---
 func _load_interstitial() -> void:
@@ -77,7 +118,7 @@ func _load_interstitial() -> void:
 	InterstitialAdLoader.new().load(unit_id, AdRequest.new(), interstitial_load_callback)
 
 func show_interstitial() -> void:
-	if GameManager.is_premium:
+	if is_instance_valid(GameManager) and GameManager.is_premium:
 		return
 		
 	if interstitial_ad:
@@ -106,4 +147,4 @@ func show_rewarded(purpose: String = "coins") -> void:
 		_rewarded_purpose = "coins"
 		_load_rewarded()
 		if fallback_purpose == "launcher_choice":
-			rewarded_earned.emit(fallback_purpose)
+			call_deferred("_emit_rewarded_earned_safe", fallback_purpose)
