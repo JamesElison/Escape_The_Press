@@ -27,7 +27,10 @@ var language_menu_avaliable = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	pressed.connect(_on_pressed)
+
+	if not pressed.is_connected(_on_pressed):
+		pressed.connect(_on_pressed)
+
 	set_alpha()
 
 	if not is_instance_valid(menu_ui):

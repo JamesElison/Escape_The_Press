@@ -8,7 +8,10 @@ const ALPHA_FULL: float = 1.0            # 1.0 (pausado)
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	pressed.connect(_on_pressed)
+
+	if not pressed.is_connected(_on_pressed):
+		pressed.connect(_on_pressed)
+
 	sync_state()
 
 func _on_pressed() -> void:

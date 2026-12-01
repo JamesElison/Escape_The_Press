@@ -136,9 +136,10 @@ func refresh_all_items() -> void:
 func _on_item_buy_requested(item_data: Dictionary) -> void:
 	var price = item_data.get("price", COIN_UNLOCK_PRICE)
 	var item_id: String = str(item_data.get("id", ""))
+	var is_unlocked = (item_id == "marble") or (item_id in GameManager.unlocked_launchers)
 	
-	if GameManager.is_choosing_temporary_launcher:
-		_apply_bonus_temporary_launcher_and_enter_level(item_id)
+	if GameManager.is_choosing_temporary_launcher and not is_unlocked:
+		_apply_bonus_temporary_launcher_and_return_to_map(item_id)
 		return
 	
 	# Garanta que preços "N/A" ou string não quebrem a lógica caso passem por aqui
@@ -257,16 +258,18 @@ func _complete_launcher_unlock_and_equip(item_id: String) -> void:
 
 func _on_item_equip_requested(item_data: Dictionary) -> void:
 	var item_id: String = str(item_data.get("id", ""))
+	var is_unlocked = (item_id == "marble") or (item_id in GameManager.unlocked_launchers)
 	
-	if GameManager.is_choosing_temporary_launcher:
-		_apply_bonus_temporary_launcher_and_enter_level(item_id)
+	if GameManager.is_choosing_temporary_launcher and not is_unlocked:
+		_apply_bonus_temporary_launcher_and_return_to_map(item_id)
 		return
 	
 	GameManager.equip_launcher_scenario(item_id)
 	refresh_all_items()
 	EventBus.launcher_changed.emit(item_id)
 	close()
-	_reload_game_play_area()
+	if not GameManager.is_choosing_temporary_launcher:
+		_reload_game_play_area()
 
 func _reload_game_play_area() -> void:
 	if not is_inside_tree():
@@ -275,7 +278,7 @@ func _reload_game_play_area() -> void:
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
-func _apply_bonus_temporary_launcher_and_enter_level(item_id: String) -> void:
+func _apply_bonus_temporary_launcher_and_return_to_map(item_id: String) -> void:
 	if item_id == "":
 		return
 		
@@ -293,13 +296,6 @@ func _apply_bonus_temporary_launcher_and_enter_level(item_id: String) -> void:
 	if is_inside_tree():
 		get_tree().paused = false
 	closed.emit()
-	
-	if not is_inside_tree():
-		return
-	await get_tree().create_timer(0.2, true).timeout
-	if not is_instance_valid(self) or not is_inside_tree():
-		return
-	get_tree().change_scene_to_file("res://core/scenes/levels/level.tscn")
 
 
 func toggle_shop() -> void:

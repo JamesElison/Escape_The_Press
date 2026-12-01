@@ -153,6 +153,8 @@ func place_player_at_stop(stop_number: int) -> void:
 	var target_sprite = get_stop_by_number(stop_number)
 	if target_sprite and is_instance_valid(map_player):
 		map_player.position = target_sprite.position
+		if map_player.has_method("update_launcher_sprite"):
+			map_player.update_launcher_sprite()
 
 # Move o jogador com rotação, interpolação suave (flutuação) e rola a tela junto
 func move_player_to_stop(stop_number: int, duration: float = 2.0) -> void:
@@ -379,13 +381,28 @@ func _on_launcher_rewarded_earned(purpose: String) -> void:
 			parent_target = self
 		parent_target.add_child(shop_node)
 		
-	if is_instance_valid(shop_node) and shop_node.is_inside_tree():
-		if shop_node.has_method("open"):
-			shop_node.open()
-		else:
-			shop_node.show()
-			if is_inside_tree():
-				get_tree().paused = true
+	if is_instance_valid(shop_node):
+		if shop_node.has_signal("closed") and not shop_node.closed.is_connected(_on_theme_shop_closed_after_bonus):
+			shop_node.closed.connect(_on_theme_shop_closed_after_bonus, CONNECT_ONE_SHOT)
+		if shop_node.is_inside_tree():
+			if shop_node.has_method("open"):
+				shop_node.open()
+			else:
+				shop_node.show()
+				if is_inside_tree():
+					get_tree().paused = true
+
+func _on_theme_shop_closed_after_bonus() -> void:
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
+	_launcher_choice_handled_level = current_level
+	map_player_stoped = true
+	place_player_at_stop(current_level)
+	update_camera_to_player()
+	if is_instance_valid(map_player) and map_player.has_method("update_launcher_sprite"):
+		map_player.update_launcher_sprite()
+	if map_bgm and not GameManager.is_bgm_muted and not map_bgm.playing:
+		map_bgm.play()
 
 
 # --- SORTEIO E AVISO DE LANÇADOR TEMPORÁRIO (CASAS 10, 20, 30, 40) ---

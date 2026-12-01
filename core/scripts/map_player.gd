@@ -11,8 +11,16 @@ signal in_transit(stop_area: Area2D)
 
 func _ready() -> void:
 	update_launcher_sprite()
+	if EventBus and not EventBus.launcher_changed.is_connected(update_launcher_sprite):
+		EventBus.launcher_changed.connect(update_launcher_sprite)
+
+func _exit_tree() -> void:
+	if EventBus and EventBus.launcher_changed.is_connected(update_launcher_sprite):
+		EventBus.launcher_changed.disconnect(update_launcher_sprite)
 
 func update_launcher_sprite(_launcher_id: String = "") -> void:
+	if not is_instance_valid(sprite) or not GameManager:
+		return
 	var launcher_theme = GameManager.get_current_launcher_theme()
 	if launcher_theme and launcher_theme.launcher_map_texture:
 		sprite.texture = launcher_theme.launcher_map_texture
