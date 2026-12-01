@@ -34,6 +34,7 @@ const THEME_SHOP_SCENE := preload("res://core/scenes/set_elements/theme_shop.tsc
 
 var stop_sprites: Array[Node] = []
 var map_player_stoped = false
+var _launcher_choice_handled_level: int = -1
 
 const START_Y: float = 8760.0
 const SPACING_Y: float = 180.0
@@ -45,6 +46,8 @@ var current_level: int = 1
 func _ready() -> void:
 	if GameManager:
 		current_level = GameManager.current_level
+		if _launcher_choice_handled_level != -1 and _launcher_choice_handled_level != current_level:
+			_launcher_choice_handled_level = -1
 		
 	# Aplica o tema visual e sonoro do bioma atual no Mapa
 	_apply_map_theme()
@@ -274,7 +277,8 @@ func arrived_at_stop(_stop_area: Area2D) -> void:
 	
 	# (3) Rewarded nas casas 15, 25 e 35
 	elif current_level in [15, 25, 35]:
-		_show_rewarded_ad_prompt_2()
+		if _launcher_choice_handled_level != current_level:
+			_show_rewarded_ad_prompt_2()
 	
 	# --- VERIFICAÇÃO DE LANÇADOR TEMPORÁRIO (Casas 5, 20 e 45) ---
 	if current_level in [5, 20, 45]:
@@ -282,6 +286,8 @@ func arrived_at_stop(_stop_area: Area2D) -> void:
 
 func in_transit(_stop_area: Area2D) -> void:
 	map_player_stoped = false
+	if _launcher_choice_handled_level != -1 and _launcher_choice_handled_level != current_level:
+		_launcher_choice_handled_level = -1
 
 # --- POPUP PARA ASSISTIR ANÚNCIO DE RECOMPENSA (GANHE 2000 MOEDAS) ---
 func _show_rewarded_ad_prompt() -> void:
@@ -327,6 +333,7 @@ func _disconnect_confirmation_signals() -> void:
 		confirmation_dialog.canceled.disconnect(_on_confirmation_dialog_canceled)
 
 func _on_confirmation_dialog_2_confirmed() -> void:
+	_launcher_choice_handled_level = current_level
 	GameManager.save_game_data()
 	_disconnect_confirmation_2_signals()
 	
@@ -355,6 +362,7 @@ func _on_launcher_rewarded_earned(purpose: String) -> void:
 	if not is_instance_valid(self) or not is_inside_tree():
 		return
 		
+	_launcher_choice_handled_level = current_level
 	GameManager.is_choosing_temporary_launcher = true
 	
 	if map_bgm and map_bgm.playing:
