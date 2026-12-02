@@ -80,6 +80,6 @@ VALUE;;Valor;;
 BUY_WARNING_KEY;;;;
 BUY;Buy;Comprar;买;Comprar
 CD_TEXT_3;"By tapping ""Confirm"", you will be directed to the Play Store to purchase this launcher permanently. Proceed only if you agree.";"Ao tocar em ""Confirmar"", você será direcionado à Play Store para adquirir este lançador de forma permanente. Prossiga apenas se estiver de acordo.";点击“确认”后，您将前往 Play 商店永久购买此发射器。仅在您同意的情况下继续。;"Al tocar en ""Confirmar"", serás dirigido a Play Store para adquirir este lanzador de forma permanente. Continúa solo si estás de acuerdo."
-;;;;
-;;;;
+PRIVACY;Privacy;Privacidade;隐私;Privacidad
+PRIVACY_OPTIONS;Tap to see privacy options;"Toque, para ver as opções de privacidade";点击查看隐私选项。;Toca para ver las opciones de privacidad
 ;;;;

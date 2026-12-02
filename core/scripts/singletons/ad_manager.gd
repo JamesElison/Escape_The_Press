@@ -2,6 +2,19 @@ extends Node
 
 signal rewarded_earned(purpose: String)
 signal rewarded_dismissed(purpose: String)
+# Avisa o botão "Configurações de privacidade" quando ele deve (ou não) aparecer
+signal privacy_options_availability_changed(is_required: bool)
+
+# --- CONSENTIMENTO (UMP) ---
+# Use apenas em testes. Em produção, tudo isto deve ficar como está.
+const UMP_DEBUG_FORCE_EEA := true             # simula usuário na Europa (precisa do id do aparelho)
+const UMP_DEBUG_RESET_CONSENT := false        # apaga a escolha salva, para ver a mensagem de novo
+const UMP_TEST_DEVICE_HASHED_IDS: Array[String] = ["4C1DBEE219187C6BF4F280B894FE4D1C"]  # o id aparece no logcat
+
+var _ads_started := false
+var _ads_initializing := false
+var _init_listener: OnInitializationCompleteListener
+var _privacy_options_required := false
 
 var _rewarded_purpose: String = "coins"
 var _earned_in_current_rewarded: bool = false
@@ -18,16 +31,134 @@ var rewarded_listener := OnUserEarnedRewardListener.new()
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	
-	# Inicializa a SDK do AdMob
-	MobileAds.initialize()
-	
 	_setup_callbacks()
 	
-	if is_inside_tree():
-		await get_tree().process_frame
-	if is_instance_valid(self) and is_inside_tree():
-		_load_interstitial()
-		_load_rewarded()
+	# Fora do Android/iOS (ex.: editor no PC) não existe UMP: segue direto.
+	if OS.get_name() != "Android" and OS.get_name() != "iOS":
+		_start_ads()
+		return
+	
+	_gather_consent()
+
+# --- FLUXO DO UMP (consentimento / privacidade) ---
+func _gather_consent() -> void:
+	var request := ConsentRequestParameters.new()
+	request.tag_for_under_age_of_consent = false
+	
+	if UMP_DEBUG_FORCE_EEA:
+		var debug_settings := ConsentDebugSettings.new()
+		debug_settings.debug_geography = DebugGeography.Values.EEA
+		debug_settings.test_device_hashed_ids = UMP_TEST_DEVICE_HASHED_IDS
+		request.consent_debug_settings = debug_settings
+	
+	var info: ConsentInformation = UserMessagingPlatform.consent_information
+	if UMP_DEBUG_RESET_CONSENT:
+		info.reset()
+	
+	info.update(request, _on_consent_info_updated, _on_consent_info_update_failed)
+
+func _on_consent_info_updated() -> void:
+	var info: ConsentInformation = UserMessagingPlatform.consent_information
+	# Status: 0=UNKNOWN, 1=NOT_REQUIRED, 2=REQUIRED, 3=OBTAINED
+	print("[UMP] Status do consentimento: ", info.get_consent_status(),
+			" | formulário disponível: ", info.get_is_consent_form_available())
+	_refresh_privacy_options_status()
+	
+	if info.get_consent_status() == ConsentInformation.ConsentStatus.REQUIRED \
+			and info.get_is_consent_form_available():
+		UserMessagingPlatform.load_consent_form(_on_consent_form_loaded, _on_consent_form_load_failed)
+	else:
+		_start_ads_if_allowed()
+
+func _on_consent_info_update_failed(form_error: FormError) -> void:
+	print("[UMP] Falha ao atualizar consentimento: ", _form_error_text(form_error))
+	# O SDK mantém o status da sessão anterior, se existir.
+	_refresh_privacy_options_status()
+	_start_ads_if_allowed()
+
+func _on_consent_form_loaded(consent_form: ConsentForm) -> void:
+	consent_form.show(_on_consent_form_dismissed)
+
+func _on_consent_form_load_failed(form_error: FormError) -> void:
+	print("[UMP] Falha ao carregar o formulário: ", _form_error_text(form_error))
+	_start_ads_if_allowed()
+
+func _on_consent_form_dismissed(form_error: FormError) -> void:
+	if form_error:
+		print("[UMP] Erro ao exibir o formulário: ", _form_error_text(form_error))
+	_refresh_privacy_options_status()
+	_start_ads_if_allowed()
+
+func _can_request_ads() -> bool:
+	var info: ConsentInformation = UserMessagingPlatform.consent_information
+	var status := info.get_consent_status()
+	return status == ConsentInformation.ConsentStatus.OBTAINED \
+			or status == ConsentInformation.ConsentStatus.NOT_REQUIRED
+
+func _start_ads_if_allowed() -> void:
+	if _can_request_ads():
+		_start_ads()
+	else:
+		print("[UMP] Anúncios ainda não liberados pelo status de consentimento.")
+
+func _start_ads() -> void:
+	if _ads_started or _ads_initializing:
+		return
+	_ads_initializing = true
+	
+	# Editor/desktop: comportamento antigo (não há SDK real nem UMP)
+	if OS.get_name() != "Android" and OS.get_name() != "iOS":
+		MobileAds.initialize()
+		if is_inside_tree():
+			await get_tree().process_frame
+		_on_mobile_ads_ready()
+		return
+	
+	# Android: só carrega anúncios DEPOIS que o SDK avisar que terminou de inicializar.
+	# (Carregar antes derruba o app: "MobileAds.initialize must be called before using the SDK")
+	_init_listener = OnInitializationCompleteListener.new()
+	_init_listener.on_initialization_complete = _on_mobile_ads_initialized
+	MobileAds.initialize(_init_listener)
+
+func _on_mobile_ads_initialized(_status: InitializationStatus) -> void:
+	print("[ADS] MobileAds inicializado.")
+	_on_mobile_ads_ready()
+
+func _on_mobile_ads_ready() -> void:
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
+	_ads_started = true
+	_load_interstitial()
+	_load_rewarded()
+
+# --- PONTO DE ENTRADA DE PRIVACIDADE ---
+func is_privacy_options_required() -> bool:
+	return _privacy_options_required
+
+func show_privacy_options() -> void:
+	if not _privacy_options_required:
+		return
+	UserMessagingPlatform.show_privacy_options_form(_on_privacy_options_dismissed)
+
+func _on_privacy_options_dismissed(form_error: FormError) -> void:
+	if form_error:
+		print("[UMP] Erro nas opções de privacidade: ", _form_error_text(form_error))
+	_refresh_privacy_options_status()
+	_start_ads_if_allowed()
+
+func _refresh_privacy_options_status() -> void:
+	var info: ConsentInformation = UserMessagingPlatform.consent_information
+	var required: bool = info.get_privacy_options_requirement_status() \
+			== ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+	if required != _privacy_options_required:
+		_privacy_options_required = required
+		privacy_options_availability_changed.emit(required)
+
+func _form_error_text(form_error) -> String:
+	if form_error == null:
+		return ""
+	var msg = form_error.get("message")
+	return str(msg) if msg != null else str(form_error)
 
 func _setup_callbacks() -> void:
 	# Callbacks do Interstitial
@@ -111,6 +242,8 @@ func _on_user_earned_reward(_reward) -> void:
 
 # --- INTERSTITIAL (Derrotas e Vitórias) ---
 func _load_interstitial() -> void:
+	if not _ads_started:
+		return
 	var unit_id := "ca-app-pub-3940256099942544/1033173712" # ID de Teste do Google
 	if OS.get_name() == "iOS":
 		unit_id = "ca-app-pub-3940256099942544/4411468910"
@@ -130,6 +263,8 @@ func show_interstitial() -> void:
 
 # --- REWARDED (Recompensa de 2.000 coins a cada 15 casas) ---
 func _load_rewarded() -> void:
+	if not _ads_started:
+		return
 	var unit_id := "ca-app-pub-3940256099942544/5224354917" # ID de Teste do Google
 	if OS.get_name() == "iOS":
 		unit_id = "ca-app-pub-3940256099942544/1712485313"

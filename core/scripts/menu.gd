@@ -44,6 +44,8 @@ var _buy_countdown_token: int = 0
 @onready var buy_game_button = $MenuScroll/MenuVBox/Panel4d/BuyGameButton
 @onready var buy_game_button_label = $MenuScroll/MenuVBox/Panel4d/BuyGameLabel
 @onready var buy_game_label = $MenuScroll/MenuVBox/Panel4d/BuyGameLabel
+@onready var panel_4_e = $MenuScroll/MenuVBox/Panel4e
+@onready var privacy_option_button = $MenuScroll/MenuVBox/Panel4e/PrivacyOptionButton
 @onready var reset_button = $MenuScroll/MenuVBox/Panel5/ResetButton
 @onready var reset_button_label = $MenuScroll/MenuVBox/Panel5/ResetButton/Label
 @onready var reset_label = $MenuScroll/MenuVBox/Panel5/ResetLabel
@@ -162,6 +164,15 @@ func _ready() -> void:
 		if not iap.ad_free_purchased.is_connected(_on_ad_free_purchased_from_iap):
 			iap.ad_free_purchased.connect(_on_ad_free_purchased_from_iap)
 
+	# Botão de privacidade (UMP): o painel só aparece quando o ponto de entrada é exigido
+	if is_instance_valid(privacy_option_button):
+		if not privacy_option_button.pressed.is_connected(_on_privacy_option_button_pressed):
+			privacy_option_button.pressed.connect(_on_privacy_option_button_pressed)
+	if is_instance_valid(AdManager) and AdManager.has_signal("privacy_options_availability_changed"):
+		if not AdManager.privacy_options_availability_changed.is_connected(_update_privacy_option_visibility):
+			AdManager.privacy_options_availability_changed.connect(_update_privacy_option_visibility)
+	_update_privacy_option_visibility()
+
 	_update_buy_game_label_state()
 	button_disabled()
 
@@ -251,6 +262,7 @@ func open() -> void:
 	if is_instance_valid(reset_label):
 		reset_label.text = _get_reset_warning_text()
 	_update_buy_game_label_state()
+	_update_privacy_option_visibility()
 	if not GameManager.is_bgm_muted and menu_music and not menu_music.playing:
 		menu_music.play()
 	refresh_all_items()
@@ -397,6 +409,18 @@ func _on_language_button_pressed() -> void:
 func _on_buy_coin_button_pressed() -> void:
 	pass
 
+
+
+# --- FUNÇÕES DO BOTÃO DE PRIVACIDADE (UMP) ---
+# Mostra o painel inteiro (não só o botão) apenas quando o UMP exige o ponto de entrada.
+func _update_privacy_option_visibility(_is_required: bool = false) -> void:
+	if not is_instance_valid(panel_4_e):
+		return
+	panel_4_e.visible = is_instance_valid(AdManager) and AdManager.is_privacy_options_required()
+
+func _on_privacy_option_button_pressed() -> void:
+	menu_button_sound.play()
+	AdManager.show_privacy_options()
 
 
 # --- FUNÇÕES DO BOTÃO BUY GAME ---
