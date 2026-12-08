@@ -7,7 +7,7 @@ signal privacy_options_availability_changed(is_required: bool)
 
 # --- CONSENTIMENTO (UMP) ---
 # Use apenas em testes. Em produção, tudo isto deve ficar como está.
-const UMP_DEBUG_FORCE_EEA := true             # simula usuário na Europa (precisa do id do aparelho)
+const UMP_DEBUG_FORCE_EEA := false             # simula usuário na Europa (precisa do id do aparelho)
 const UMP_DEBUG_RESET_CONSENT := false        # apaga a escolha salva, para ver a mensagem de novo
 const UMP_TEST_DEVICE_HASHED_IDS: Array[String] = ["4C1DBEE219187C6BF4F280B894FE4D1C"]  # o id aparece no logcat
 

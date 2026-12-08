@@ -12,21 +12,18 @@ func _ready() -> void:
 
 	if card_fade_anim:
 		card_fade_anim.play("fade_in")
-		await get_tree().create_timer(8.0).timeout
+		await get_tree().create_timer(4.0).timeout
 
 		card_fade_anim.play("fade_out")
 		await card_fade_anim.animation_finished
+		get_tree().change_scene_to_file("res://core/scenes/set_elements/main_menu.tscn")
 
-	var status := ResourceLoader.load_threaded_get_status(MAIN_MENU_PATH)
-	var menu_scene: PackedScene
-	if status == ResourceLoader.THREAD_LOAD_LOADED:
-		menu_scene = ResourceLoader.load_threaded_get(MAIN_MENU_PATH)
-	else:
-		menu_scene = load(MAIN_MENU_PATH)
-
-	var err := get_tree().change_scene_to_packed(menu_scene)
-	if err != OK:
-		push_error("Erro ao trocar para main_menu: %s" % err)
+	#var status := ResourceLoader.load_threaded_get_status(MAIN_MENU_PATH)
+	#var menu_scene: PackedScene
+	#if status == ResourceLoader.THREAD_LOAD_LOADED:
+		#menu_scene = ResourceLoader.load_threaded_get(MAIN_MENU_PATH)
+	#else:
+		#menu_scene = load(MAIN_MENU_PATH)
 
 	#if card_bgm and not GameManager.is_bgm_muted:
 		#card_bgm.play()

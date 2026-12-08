@@ -2,7 +2,7 @@ extends Node
 
 var just_beat_final_level: bool = false  # Flag de controle para a animação do portal no mapa
 var ongoing: bool = false
-var current_version_name: String = "0.10.32"
+var current_version_name: String = "0.10.33"
 
 # --- CONTROLE DO MODO DEMONSTRAÇÃO (ATTRACT MODE) ---
 var is_attract_mode: bool = false      # True quando o jogo está rodando a demo sozinho

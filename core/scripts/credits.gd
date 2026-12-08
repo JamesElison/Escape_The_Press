@@ -46,20 +46,30 @@ const TRACKS := [
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
+	_refresh_texts()
 
-	if is_instance_valid(version_label):
-		var version_name: String = str(GameManager.current_version_name)
-		var template: String = tr("VERSION")
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_refresh_texts()
 
-		if "%s" in template:
-			version_label.text = template % version_name
-		else:
-			version_label.text = "%s %s" % [template, version_name]
-
-		if credits_font != null:
-			version_label.add_theme_font_override("font", credits_font)
-
+func _refresh_texts() -> void:
+	_update_version_label()
 	_build_music_table()
+
+func _update_version_label() -> void:
+	if not is_instance_valid(version_label):
+		return
+
+	var version_name: String = str(GameManager.current_version_name)
+	var template: String = tr("VERSION")
+
+	if "%s" in template:
+		version_label.text = template % version_name
+	else:
+		version_label.text = "%s %s" % [template, version_name]
+
+	if credits_font != null:
+		version_label.add_theme_font_override("font", credits_font)
 
 func toggle_shop() -> void:
 	if visible:

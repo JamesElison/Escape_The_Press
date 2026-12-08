@@ -15,34 +15,29 @@ var is_game_over: bool = false
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	
-	if not is_instance_valid(hud_version_label):
-		return
-
-	var version_name: String = str(GameManager.current_version_name)
-	var template: String = tr("VERSION")
-
-	if "%s" in template:
-		hud_version_label.text = template % version_name
-	else:
-		hud_version_label.text = "%s %s" % [template, version_name]
-	
-	if hud_fade_anim:
+	# 1) Primeiro de tudo: aplica o 1º quadro do fade_in ANTES do primeiro desenho da cena
+	if is_instance_valid(hud_fade_anim):
 		hud_fade_anim.play("fade_in")
-	if main_menu_music:
-		main_menu_music.play()
+		hud_fade_anim.advance(0)
+
+	# 2) Timer do modo demonstração (conectado antes do await, para não depender do fim do fade)
 	if is_instance_valid(attract_timer):
 		attract_timer.timeout.connect(_on_attract_timer_timeout)
-	
-	#var lbl := get_node_or_null("HUD/MessageLabel") # ajuste o caminho se ele estiver aninhado
-	#print("=== TESTE TRADUÇÃO ===")
-	#print("Locale atual: ", TranslationServer.get_locale())
-	#print("tr('MAIN_MENU_TITLE'): ", tr("MAIN_MENU_TITLE"))
-	#if lbl:
-		#print("Texto no nó antes: ", lbl.text)
-		## Teste forçado via tr() no código (apenas para diagnosticar):
-		#lbl.text = tr("MAIN_MENU_TITLE")
-		#print("Texto no nó após tr(): ", lbl.text)
+
+	# 3) Texto da versão
+	if is_instance_valid(hud_version_label):
+		var version_name: String = str(GameManager.current_version_name)
+		var template: String = tr("VERSION")
+		if "%s" in template:
+			hud_version_label.text = template % version_name
+		else:
+			hud_version_label.text = "%s %s" % [template, version_name]
+
+	# 4) Música só depois do fade
+	if is_instance_valid(hud_fade_anim):
+		await hud_fade_anim.animation_finished
+		if main_menu_music and not GameManager.is_bgm_muted:
+			main_menu_music.play()
 
 func _input(event: InputEvent) -> void:
 	# Sempre que o jogador tocar na tela, reinicia a contagem de 15 segundos
