@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" uid="uid://b4bbc66jq7tw0" path="res://core/scenes/set_elements/language_menu.tscn" id="18_u7lch"]
 [ext_resource type="Shader" uid="uid://beodw2p0dajr1" path="res://core/scenes/levels/level.gdshader" id="18_vsenb"]
 [ext_resource type="PackedScene" uid="uid://djv0piflateyu" path="res://core/scenes/set_elements/credits.tscn" id="19_a8uuo"]
+[ext_resource type="PackedScene" uid="uid://c6wmhxdyo1py2" path="res://core/scenes/set_elements/secret_menu.tscn" id="19_b2pjb"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_portal"]
 shader = ExtResource("4_t3iat")
@@ -463,10 +464,13 @@ menu_ui = NodePath("../Menu")
 [node name="AboutMenu" parent="MapHUD" unique_id=1639901571 instance=ExtResource("18_b2pjb")]
 visible = false
 
+[node name="SecretMenu" parent="MapHUD" unique_id=1329223446 instance=ExtResource("19_b2pjb")]
+visible = false
+
 [node name="Credits" parent="MapHUD" unique_id=1950530974 instance=ExtResource("19_a8uuo")]
 visible = false
 
-[node name="MenuButton" parent="MapHUD" unique_id=1078595600 node_paths=PackedStringArray("menu_ui", "theme_shop_ui", "biome_shop_ui", "difficulty_menu_ui", "language_menu_ui", "about_menu_ui", "credits_ui", "play_game_button", "level_label") instance=ExtResource("11_wuo5h")]
+[node name="MenuButton" parent="MapHUD" unique_id=1078595600 node_paths=PackedStringArray("menu_ui", "theme_shop_ui", "biome_shop_ui", "difficulty_menu_ui", "language_menu_ui", "about_menu_ui", "secret_menu_ui", "credits_ui", "play_game_button", "level_label") instance=ExtResource("11_wuo5h")]
 process_mode = 3
 offset_left = 24.0
 offset_top = 24.0
@@ -481,6 +485,7 @@ biome_shop_ui = NodePath("../BiomeShop")
 difficulty_menu_ui = NodePath("../DifficultyMenu")
 language_menu_ui = NodePath("../LanguageMenu")
 about_menu_ui = NodePath("../AboutMenu")
+secret_menu_ui = NodePath("../SecretMenu")
 credits_ui = NodePath("../Credits")
 play_game_button = NodePath("../PlayGameButton")
 level_label = NodePath("../MessageLabel")

@@ -38,6 +38,7 @@
 [ext_resource type="PackedScene" uid="uid://c215f16n3s7ps" path="res://core/scenes/set_elements/about_menu.tscn" id="33_p3mpu"]
 [ext_resource type="PackedScene" uid="uid://duytgf6ioum0b" path="res://core/entities/effects/snow_fx.tscn" id="33_x3mhd"]
 [ext_resource type="PackedScene" uid="uid://djv0piflateyu" path="res://core/scenes/set_elements/credits.tscn" id="34_3qws5"]
+[ext_resource type="PackedScene" uid="uid://c6wmhxdyo1py2" path="res://core/scenes/set_elements/secret_menu.tscn" id="34_pp58j"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_k6ly5"]
 size = Vector2(40, 1110)
@@ -866,6 +867,10 @@ material = SubResource("ShaderMaterial_6obsd")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -640.0
+offset_right = 360.0
+offset_bottom = 640.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -877,6 +882,10 @@ material = SubResource("ShaderMaterial_xj3rk")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -640.0
+offset_right = 360.0
+offset_bottom = 640.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -979,10 +988,13 @@ menu_ui = NodePath("../Menu")
 [node name="AboutMenu" parent="LevelCanvasLayer" unique_id=1604315078 instance=ExtResource("33_p3mpu")]
 visible = false
 
+[node name="SecretMenu" parent="LevelCanvasLayer" unique_id=61478322 instance=ExtResource("34_pp58j")]
+visible = false
+
 [node name="Credits" parent="LevelCanvasLayer" unique_id=7706547 instance=ExtResource("34_3qws5")]
 visible = false
 
-[node name="MenuButton" parent="LevelCanvasLayer" unique_id=575916918 node_paths=PackedStringArray("menu_ui", "theme_shop_ui", "biome_shop_ui", "difficulty_menu_ui", "language_menu_ui", "about_menu_ui", "credits_ui", "pause_button", "turn_left_button", "turn_right_button", "level_label") groups=["top_menu"] instance=ExtResource("29_4wm2k")]
+[node name="MenuButton" parent="LevelCanvasLayer" unique_id=575916918 node_paths=PackedStringArray("menu_ui", "theme_shop_ui", "biome_shop_ui", "difficulty_menu_ui", "language_menu_ui", "about_menu_ui", "secret_menu_ui", "credits_ui", "pause_button", "turn_left_button", "turn_right_button", "level_label") groups=["top_menu"] instance=ExtResource("29_4wm2k")]
 process_mode = 3
 offset_left = 24.0
 offset_top = 24.0
@@ -996,6 +1008,7 @@ biome_shop_ui = NodePath("../BiomeShop")
 difficulty_menu_ui = NodePath("../DifficultyMenu")
 language_menu_ui = NodePath("../LanguageMenu")
 about_menu_ui = NodePath("../AboutMenu")
+secret_menu_ui = NodePath("../SecretMenu")
 credits_ui = NodePath("../Credits")
 pause_button = NodePath("../PauseButton")
 turn_left_button = NodePath("../TurnLeftButton")
@@ -1046,17 +1059,21 @@ shape = SubResource("RectangleShape2D_w4o7b")
 
 [node name="WarningColor" type="ColorRect" parent="." unique_id=1066482874]
 visible = false
+custom_minimum_size = Vector2(720, 1280)
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = 720.0
-offset_bottom = 1280.0
+offset_left = -360.0
+offset_top = -640.0
+offset_right = 1080.0
+offset_bottom = 1920.0
 grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 mouse_filter = 2
 color = Color(1, 0, 0, 0.47058824)
+metadata/_edit_use_anchors_ = true
 
 [node name="WinnerMessageMarker" type="Marker2D" parent="." unique_id=1087818131]
 position = Vector2(360, 516)

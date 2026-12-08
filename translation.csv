@@ -93,3 +93,9 @@ VERSION;Version;Versão;版本;Versión
 BGM_TRACK;Soundtrack;Trilha Sonora;原声带;Banda sonora
 ARTIST;Artist (Platform);Artista (Plataforma);艺术家（平台）;Artista (Plataforma)
 ABOUT_NO_BROWSER_MESSAGE;Could not open the browser. The link was copied to the clipboard:;Não foi possível abrir o navegador. O link foi copiado para a área de transferência:;无法打开浏览器。链接已复制到剪贴板：;No se pudo abrir el navegador. El enlace se copió al portapapeles:
+SECRET_MENU;Secret Menu;Menu Secreto;秘密菜单;Menú secreto
+TAP;Enter the secret code below;Digite o código secreto abaixo;请输入下方密码。;Introduce el código secreto a continuación
+SUBMIT;Submit;Enviar;提交;Someter
+HIDE_MENUS;Hide Menus;Esconder Menus;隐藏菜单;Ocultar menús
+DIRECT_TO;Direct To;Direto Para;直接到;Directo a
+SECRET_MENU_UNLOCKED;Congratulations!!! Secret menu unlocked;Parabéns!!! Menu secreto desbloqueado;恭喜！！！已解锁隐藏菜单;¡¡¡Felicidades!!! Menú secreto desbloqueado

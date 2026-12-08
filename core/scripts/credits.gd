@@ -4,6 +4,14 @@ signal opened
 signal credits_closed
 
 @export var credits_font: FontFile
+@export var menu_ui: Control  # Opcional: se vazio, procura o irmão "Menu"
+
+# Toques no VersionLabel para liberar o menu secreto
+const TAPS_TO_UNLOCK := 7
+const UNLOCK_MESSAGE_SECONDS := 1.2
+
+var _tap_count: int = 0
+var _unlocking: bool = false
 
 @onready var version_label: Label = $CreditsPanel/VersionLabel
 @onready var grid: GridContainer = $CreditsScroll/CreditsGrid
@@ -47,6 +55,12 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
 	_refresh_texts()
+	
+	# O Label ignora o mouse por padrão: precisa aceitar toques para contar
+	if is_instance_valid(version_label):
+		version_label.mouse_filter = Control.MOUSE_FILTER_STOP
+		if not version_label.gui_input.is_connected(_on_version_label_gui_input):
+			version_label.gui_input.connect(_on_version_label_gui_input)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
@@ -78,6 +92,9 @@ func toggle_shop() -> void:
 		open()
 
 func open() -> void:
+	_tap_count = 0
+	_unlocking = false
+	_update_version_label()
 	show()
 	get_tree().paused = true
 	opened.emit()
@@ -128,3 +145,41 @@ func _create_cell(text: String, is_header: bool, cell_index: int) -> Label:
 		label.add_theme_font_override("font", credits_font)
 
 	return label
+
+
+# --- MENU SECRETO: 7 toques no VersionLabel ---
+func _on_version_label_gui_input(event: InputEvent) -> void:
+	if _unlocking:
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_tap_count += 1
+		if _tap_count >= TAPS_TO_UNLOCK:
+			_unlock_secret_menu()
+
+func _unlock_secret_menu() -> void:
+	_unlocking = true
+	_tap_count = 0
+	version_label.text = tr("SECRET_MENU_UNLOCKED")
+	
+	# Dá tempo de ler a mensagem (o timer funciona mesmo com o jogo pausado)
+	await get_tree().create_timer(UNLOCK_MESSAGE_SECONDS).timeout
+	
+	var was_visible := visible
+	if was_visible:
+		close()
+	
+	GameManager.secret_menu_panel_show = true
+	
+	var menu := _get_menu()
+	if is_instance_valid(menu):
+		if menu.has_method("check_hide_panels_status"):
+			menu.check_hide_panels_status()
+		if was_visible and menu.has_method("open"):
+			menu.open()
+	
+	_unlocking = false
+
+func _get_menu() -> Control:
+	if is_instance_valid(menu_ui):
+		return menu_ui
+	return get_node_or_null("../Menu") as Control

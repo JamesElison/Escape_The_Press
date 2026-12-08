@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" uid="uid://c215f16n3s7ps" path="res://core/scenes/set_elements/about_menu.tscn" id="12_emlp4"]
 [ext_resource type="Texture2D" uid="uid://dkv6dpoj6pds" path="res://core/assets/HUD/start_button_2.png" id="12_m5nf3"]
 [ext_resource type="PackedScene" uid="uid://djv0piflateyu" path="res://core/scenes/set_elements/credits.tscn" id="13_m5nf3"]
+[ext_resource type="PackedScene" uid="uid://c6wmhxdyo1py2" path="res://core/scenes/set_elements/secret_menu.tscn" id="13_s42kg"]
 [ext_resource type="PackedScene" uid="uid://bawcslu2fdi4u" path="res://core/scenes/singletons/version_checker.tscn" id="15_q5yl5"]
 
 [sub_resource type="Animation" id="Animation_fhvbq"]
@@ -158,10 +159,17 @@ menu_ui = NodePath("../Menu")
 [node name="AboutMenu" parent="HUD" unique_id=1173578917 instance=ExtResource("12_emlp4")]
 visible = false
 
+[node name="SecretMenu" parent="HUD" unique_id=1030719158 instance=ExtResource("13_s42kg")]
+visible = false
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 24.0
+offset_bottom = 24.0
+
 [node name="Credits" parent="HUD" unique_id=1843769462 instance=ExtResource("13_m5nf3")]
 visible = false
 
-[node name="MenuButton" parent="HUD" unique_id=1078595600 node_paths=PackedStringArray("menu_ui", "theme_shop_ui", "biome_shop_ui", "difficulty_menu_ui", "language_menu_ui", "about_menu_ui", "credits_ui", "play_game_button", "pause_button", "turn_left_button", "turn_right_button", "level_label") groups=["top_menu"] instance=ExtResource("4_ndiue")]
+[node name="MenuButton" parent="HUD" unique_id=1078595600 node_paths=PackedStringArray("menu_ui", "theme_shop_ui", "biome_shop_ui", "difficulty_menu_ui", "language_menu_ui", "about_menu_ui", "secret_menu_ui", "credits_ui", "play_game_button", "pause_button", "turn_left_button", "turn_right_button", "level_label") groups=["top_menu"] instance=ExtResource("4_ndiue")]
 offset_left = 24.0
 offset_top = 24.0
 offset_right = 152.0
@@ -172,6 +180,7 @@ biome_shop_ui = NodePath("../BiomeShop")
 difficulty_menu_ui = NodePath("../DifficultyMenu")
 language_menu_ui = NodePath("../LanguageMenu")
 about_menu_ui = NodePath("../AboutMenu")
+secret_menu_ui = NodePath("../SecretMenu")
 credits_ui = NodePath("../Credits")
 play_game_button = NodePath("../StartButton")
 pause_button = NodePath("../BackGround")

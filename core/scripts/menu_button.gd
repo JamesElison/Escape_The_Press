@@ -6,6 +6,7 @@ signal difficulty_menu_closed
 signal language_menu_closed
 signal about_menu_closed
 signal credits_closed
+signal secret_menu_closed
 
 @export var menu_ui: Control  # Aponta para a tela de Menu
 @export var theme_shop_ui: Control  # Aponta para a loja de temas (ThemeShop)
@@ -13,6 +14,7 @@ signal credits_closed
 @export var difficulty_menu_ui: Control  # Aponta para o menu de dificuldade
 @export var language_menu_ui: Control
 @export var about_menu_ui: Control
+@export var secret_menu_ui: Control
 @export var credits_ui: Control
 @export var play_game_button: Control
 @export var pause_button: Control
@@ -33,6 +35,7 @@ enum Submenu {
 	DIFFICULTY,
 	LANGUAGE,
 	ABOUT,
+	SECRET,
 	CREDITS,
 }
 
@@ -57,6 +60,7 @@ func _ready() -> void:
 	difficulty_menu_ui = _find_ui(difficulty_menu_ui, "DifficultyMenu")
 	language_menu_ui = _find_ui(language_menu_ui, "LanguageMenu")
 	about_menu_ui = _find_ui(about_menu_ui, "AboutMenu")
+	secret_menu_ui = _find_ui(secret_menu_ui, "SecretMenu")
 	credits_ui = _find_ui(credits_ui, "Credits")
 
 	# Sinais emitidos pelo Menu principal.
@@ -68,6 +72,7 @@ func _ready() -> void:
 		_safe_connect(menu_ui, "difficulty_menu_opened", _on_submenu_opened.bind(Submenu.DIFFICULTY))
 		_safe_connect(menu_ui, "language_menu_opened", _on_submenu_opened.bind(Submenu.LANGUAGE))
 		_safe_connect(menu_ui, "about_menu_opened", _on_submenu_opened.bind(Submenu.ABOUT))
+		_safe_connect(menu_ui, "secret_menu_opened", _on_submenu_opened.bind(Submenu.SECRET))
 		_safe_connect(menu_ui, "credits_opened", _on_submenu_opened.bind(Submenu.CREDITS))
 
 	# Sinais de fechamento emitidos por cada submenu
@@ -83,6 +88,8 @@ func _ready() -> void:
 		_safe_connect(language_menu_ui, "language_menu_closed", _on_submenu_closed.bind(Submenu.LANGUAGE))
 	if is_instance_valid(about_menu_ui):
 		_safe_connect(about_menu_ui, "about_menu_closed", _on_submenu_closed.bind(Submenu.ABOUT))
+	if is_instance_valid(secret_menu_ui):
+		_safe_connect(secret_menu_ui, "secret_menu_closed", _on_submenu_closed.bind(Submenu.SECRET))
 	if is_instance_valid(credits_ui):
 		_safe_connect(credits_ui, "credits_closed", _on_submenu_closed.bind(Submenu.CREDITS))
 
@@ -146,6 +153,8 @@ func _get_submenu_ui(submenu: Submenu) -> Control:
 			return language_menu_ui
 		Submenu.ABOUT:
 			return about_menu_ui
+		Submenu.SECRET:
+			return secret_menu_ui
 		Submenu.CREDITS:
 			return credits_ui
 	return null
@@ -163,6 +172,8 @@ func _emit_submenu_closed(submenu: Submenu) -> void:
 			language_menu_closed.emit()
 		Submenu.ABOUT:
 			about_menu_closed.emit()
+		Submenu.SECRET:
+			secret_menu_closed.emit()
 		Submenu.CREDITS:
 			credits_closed.emit()
 
@@ -179,6 +190,8 @@ func _submenu_name(submenu: Submenu) -> String:
 			return "language menu"
 		Submenu.ABOUT:
 			return "about menu"
+		Submenu.SECRET:
+			return "secret menu"
 		Submenu.CREDITS:
 			return "credits"
 	return ""

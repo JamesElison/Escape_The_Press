@@ -21,6 +21,8 @@ const THEME_SHOP_SCENE := preload("res://core/scenes/set_elements/theme_shop.tsc
 @onready var map_player = $ScrollContainer/MapBackground/MapPlayer
 
 # Variáveis de MapHUD:
+@onready var menu_button = $MapHUD/MenuButton
+@onready var play_game_button = $MapHUD/PlayGameButton
 @onready var hud_fade_fx = $MapHUD/HUDFadeFX
 @onready var hud_fade_anim = $MapHUD/HUDFadeAnim
 @onready var message_label = $MapHUD/MessageLabel
@@ -367,6 +369,9 @@ func _on_launcher_rewarded_earned(purpose: String) -> void:
 	_launcher_choice_handled_level = current_level
 	GameManager.is_choosing_temporary_launcher = true
 	
+	# Esconde os botões até o jogador escolher o lançador
+	_set_hud_buttons_visible(false)
+	
 	if map_bgm and map_bgm.playing:
 		map_bgm.stop()
 	
@@ -392,6 +397,12 @@ func _on_launcher_rewarded_earned(purpose: String) -> void:
 				if is_inside_tree():
 					get_tree().paused = true
 
+func _set_hud_buttons_visible(value: bool) -> void:
+	if is_instance_valid(menu_button):
+		menu_button.visible = value
+	if is_instance_valid(play_game_button):
+		play_game_button.visible = value
+
 func _on_theme_shop_closed_after_bonus() -> void:
 	if not is_instance_valid(self) or not is_inside_tree():
 		return
@@ -401,11 +412,15 @@ func _on_theme_shop_closed_after_bonus() -> void:
 	update_camera_to_player()
 	if is_instance_valid(map_player) and map_player.has_method("update_launcher_sprite"):
 		map_player.update_launcher_sprite()
+
+	# Cena do mapa de volta: mostra os botões novamente
+	_set_hud_buttons_visible(true)
+
 	if map_bgm and not GameManager.is_bgm_muted and not map_bgm.playing:
 		map_bgm.play()
 
 
-# --- SORTEIO E AVISO DE LANÇADOR TEMPORÁRIO (CASAS 10, 20, 30, 40) ---
+# --- SORTEIO E AVISO DE LANÇADOR TEMPORÁRIO (CASAS 5, 20, 45) ---
 func _trigger_temporary_launcher_bonus() -> void:
 	if not GameManager:
 		return

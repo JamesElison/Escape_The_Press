@@ -15,6 +15,7 @@ signal difficulty_menu_opened
 signal biome_shop_opened
 signal language_menu_opened
 signal about_menu_opened
+signal secret_menu_opened
 signal credits_opened
 
 var _reset_countdown_token: int = 0
@@ -48,15 +49,19 @@ var _buy_countdown_token: int = 0
 @onready var buy_game_label = $MenuScroll/MenuVBox/Panel4d/BuyGameLabel
 @onready var panel_4_e = $MenuScroll/MenuVBox/Panel4e
 @onready var privacy_option_button = $MenuScroll/MenuVBox/Panel4e/PrivacyOptionButton
+@onready var reset_panel =$MenuScroll/MenuVBox/Panel5
 @onready var reset_button = $MenuScroll/MenuVBox/Panel5/ResetButton
 @onready var reset_button_label = $MenuScroll/MenuVBox/Panel5/ResetButton/Label
 @onready var reset_label = $MenuScroll/MenuVBox/Panel5/ResetLabel
 @onready var back_button = $MenuScroll/MenuVBox/Panel6/BackButton
 @onready var back_button_label = $MenuScroll/MenuVBox/Panel6/BackButton/Label
+@onready var panel_super_user = $MenuScroll/MenuVBox/PanelSuperUser
 @onready var biome_opition = $MenuScroll/MenuVBox/PanelSuperUser/VBox/BiomeOption
 @onready var buy_opition = $MenuScroll/MenuVBox/PanelSuperUser/VBox/BuyOpition
 @onready var buy_button = $MenuScroll/MenuVBox/PanelSuperUser/VBox/BuyButton
 @onready var buy_button_label = $MenuScroll/MenuVBox/PanelSuperUser/VBox/BuyButton/Label
+@onready var secret_menu_panel = $MenuScroll/MenuVBox/Panel7
+@onready var secret_menu_button = $MenuScroll/MenuVBox/Panel7/Button
 @onready var about_button = $MenuScroll/MenuVBox/Panel7a/AboutButton
 @onready var about_button_label = $MenuScroll/MenuVBox/Panel7a/AboutButton/Label
 @onready var about_label = $MenuScroll/MenuVBox/Panel7a/AboutLabel
@@ -71,6 +76,7 @@ var _buy_countdown_token: int = 0
 @export var language_menu_ui: Control
 @export var about_menu_ui: Control
 @export var credits_ui: Control
+@export var secret_menu_ui: Control
 
 
 func _ready() -> void:
@@ -184,8 +190,24 @@ func _ready() -> void:
 			AdManager.privacy_options_availability_changed.connect(_update_privacy_option_visibility)
 	_update_privacy_option_visibility()
 
+	# Menu secreto: o painel do botão só aparece depois de liberado nos Créditos
+	if is_instance_valid(secret_menu_button):
+		if not secret_menu_button.pressed.is_connected(_on_secret_menu_button_pressed):
+			secret_menu_button.pressed.connect(_on_secret_menu_button_pressed)
+	check_hide_panels_status()
+
 	_update_buy_game_label_state()
 	button_disabled()
+
+# Mostra/esconde os painéis secretos conforme o estado guardado no GameManager.
+# Chamada no _ready(), a cada open() e pelos Créditos ao liberar o menu secreto.
+func check_hide_panels_status() -> void:
+	if is_instance_valid(secret_menu_panel):
+		secret_menu_panel.visible = GameManager.secret_menu_panel_show
+	if is_instance_valid(panel_super_user):
+		panel_super_user.visible = GameManager.panel_super_user_show
+	if is_instance_valid(reset_panel):
+		reset_panel.visible = GameManager.reset_panel_show
 
 
 func refresh_all_items() -> void:
@@ -274,6 +296,7 @@ func open() -> void:
 		reset_label.text = _get_reset_warning_text()
 	_update_buy_game_label_state()
 	_update_privacy_option_visibility()
+	check_hide_panels_status()
 	if not GameManager.is_bgm_muted and menu_music and not menu_music.playing:
 		menu_music.play()
 	refresh_all_items()
@@ -450,6 +473,25 @@ func open_credits() -> void:
 
 	hide()
 	credits_opened.emit()
+	_show_overlay(target)
+
+# --- FUNÇÕES DO MENU SECRETO ---
+func _on_secret_menu_button_pressed() -> void:
+	menu_button_sound.play()
+	open_secret_menu()
+
+func open_secret_menu() -> void:
+	var target: Node = _resolve_overlay(secret_menu_ui, "SecretMenu", "secret_menu_closed")
+	if not is_instance_valid(target):
+		push_warning("Menu: SecretMenu não encontrado.")
+		return
+	secret_menu_ui = target as Control
+
+	if menu_music and menu_music.playing:
+		menu_music.stop()
+
+	hide()
+	secret_menu_opened.emit()
 	_show_overlay(target)
 
 # Usa a referência do Inspector; se faltar, procura entre os irmãos pelo nome
