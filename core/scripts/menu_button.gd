@@ -4,26 +4,43 @@ signal themeshop_closed
 signal biome_shop_closed
 signal difficulty_menu_closed
 signal language_menu_closed
+signal about_menu_closed
+signal credits_closed
 
 @export var menu_ui: Control  # Aponta para a tela de Menu
-@export var theme_shop_ui: Control # Aponta para a loja de temas (ThemeShop)
+@export var theme_shop_ui: Control  # Aponta para a loja de temas (ThemeShop)
 @export var biome_shop_ui: Control
-@export var difficulty_menu_ui: Control # Aponta para o menu de dificuldade
+@export var difficulty_menu_ui: Control  # Aponta para o menu de dificuldade
 @export var language_menu_ui: Control
+@export var about_menu_ui: Control
+@export var credits_ui: Control
 @export var play_game_button: Control
 @export var pause_button: Control
 @export var turn_left_button: Control
 @export var turn_right_button: Control
 @export var level_label: Control
 
-const ALPHA_MUTED: float = 1.0 #130.0 / 255.0
+const ALPHA_MUTED: float = 1.0  # valor original: 130.0 / 255.0 (efeito desativado)
 const ALPHA_FULL: float = 1.0
 
-var menu_avaliable = false
-var themeshop_avaliable = false
-var biome_shop_avaliable = false
-var difficulty_menu_avaliable = false
-var language_menu_avaliable = false
+# Coloque em false para silenciar os prints de debug.
+const DEBUG_PRINT: bool = true
+
+enum Submenu {
+	NONE,
+	THEME_SHOP,
+	BIOME_SHOP,
+	DIFFICULTY,
+	LANGUAGE,
+	ABOUT,
+	CREDITS,
+}
+
+# O Menu principal está aberto?
+var menu_is_open: bool = false
+# Qual submenu está aberto agora (NONE = nenhum).
+var current_submenu: Submenu = Submenu.NONE
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -33,167 +50,202 @@ func _ready() -> void:
 
 	set_alpha()
 
-	if not is_instance_valid(menu_ui):
-		if get_parent() and get_parent().has_node("Menu"):
-			menu_ui = get_parent().get_node("Menu")
-		elif get_node_or_null("../Menu") != null:
-			menu_ui = get_node("../Menu")
+	# Resolve as referências que não foram atribuídas no Inspector.
+	menu_ui = _find_ui(menu_ui, "Menu")
+	theme_shop_ui = _find_ui(theme_shop_ui, "ThemeShop")
+	biome_shop_ui = _find_ui(biome_shop_ui, "BiomeShop")
+	difficulty_menu_ui = _find_ui(difficulty_menu_ui, "DifficultyMenu")
+	language_menu_ui = _find_ui(language_menu_ui, "LanguageMenu")
+	about_menu_ui = _find_ui(about_menu_ui, "AboutMenu")
+	credits_ui = _find_ui(credits_ui, "Credits")
 
-	if not is_instance_valid(theme_shop_ui):
-		if get_parent() and get_parent().has_node("ThemeShop"):
-			theme_shop_ui = get_parent().get_node("ThemeShop")
-		elif get_node_or_null("../ThemeShop") != null:
-			theme_shop_ui = get_node("../ThemeShop")
-
-	if not is_instance_valid(biome_shop_ui):
-		if get_parent() and get_parent().has_node("BiomeShop"):
-			biome_shop_ui = get_parent().get_node("BiomeShop")
-		elif get_node_or_null("../BiomeShop") != null:
-			biome_shop_ui = get_node("../BiomeShop")
-
-	if not is_instance_valid(difficulty_menu_ui):
-		if get_parent() and get_parent().has_node("DifficultyMenu"):
-			difficulty_menu_ui = get_parent().get_node("DifficultyMenu")
-		elif get_node_or_null("../DifficultyMenu") != null:
-			difficulty_menu_ui = get_node("../DifficultyMenu")
-
-	if not is_instance_valid(language_menu_ui):
-		if get_parent() and get_parent().has_node("LanguageMenu"):
-			language_menu_ui = get_parent().get_node("LanguageMenu")
-		elif get_node_or_null("../LanguageMenu") != null:
-			language_menu_ui = get_node("../LanguageMenu")
-
+	# Sinais emitidos pelo Menu principal.
 	if is_instance_valid(menu_ui):
-		if not menu_ui.opened.is_connected(_on_menu_opened):
-			menu_ui.opened.connect(_on_menu_opened)
-		if not menu_ui.closed.is_connected(_on_menu_closed):
-			menu_ui.closed.connect(_on_menu_closed)
-		if not menu_ui.themeshop_opened.is_connected(_on_themeshop_opened):
-			menu_ui.themeshop_opened.connect(_on_themeshop_opened)
-		if menu_ui.has_signal("biome_shop_opened") and not menu_ui.biome_shop_opened.is_connected(_on_biome_shop_opened):
-			menu_ui.biome_shop_opened.connect(_on_biome_shop_opened)
-		if not menu_ui.difficulty_menu_opened.is_connected(_on_difficulty_menu_opened):
-			menu_ui.difficulty_menu_opened.connect(_on_difficulty_menu_opened)
-		if menu_ui.has_signal("language_menu_opened") and not menu_ui.language_menu_opened.is_connected(_on_language_menu_opened):
-			menu_ui.language_menu_opened.connect(_on_language_menu_opened)
+		_safe_connect(menu_ui, "opened", _on_menu_opened)
+		_safe_connect(menu_ui, "closed", _on_menu_closed)
+		_safe_connect(menu_ui, "themeshop_opened", _on_submenu_opened.bind(Submenu.THEME_SHOP))
+		_safe_connect(menu_ui, "biome_shop_opened", _on_submenu_opened.bind(Submenu.BIOME_SHOP))
+		_safe_connect(menu_ui, "difficulty_menu_opened", _on_submenu_opened.bind(Submenu.DIFFICULTY))
+		_safe_connect(menu_ui, "language_menu_opened", _on_submenu_opened.bind(Submenu.LANGUAGE))
+		_safe_connect(menu_ui, "about_menu_opened", _on_submenu_opened.bind(Submenu.ABOUT))
+		_safe_connect(menu_ui, "credits_opened", _on_submenu_opened.bind(Submenu.CREDITS))
 
+	# Sinais de fechamento emitidos por cada submenu
+	# (mantém o estado coerente quando o submenu é fechado por outro caminho).
+	if is_instance_valid(theme_shop_ui):
+		_safe_connect(theme_shop_ui, "closed", _on_submenu_closed.bind(Submenu.THEME_SHOP))
+		_safe_connect(theme_shop_ui, "themeshop_closed", _on_submenu_closed.bind(Submenu.THEME_SHOP))
 	if is_instance_valid(biome_shop_ui):
-		if biome_shop_ui.has_signal("closed") and not biome_shop_ui.closed.is_connected(_on_biome_shop_closed):
-			biome_shop_ui.closed.connect(_on_biome_shop_closed)
-
+		_safe_connect(biome_shop_ui, "closed", _on_submenu_closed.bind(Submenu.BIOME_SHOP))
 	if is_instance_valid(difficulty_menu_ui):
-		if difficulty_menu_ui.has_signal("difficulty_menu_closed") and not difficulty_menu_ui.difficulty_menu_closed.is_connected(_on_difficulty_menu_closed):
-			difficulty_menu_ui.difficulty_menu_closed.connect(_on_difficulty_menu_closed)
-
+		_safe_connect(difficulty_menu_ui, "difficulty_menu_closed", _on_submenu_closed.bind(Submenu.DIFFICULTY))
 	if is_instance_valid(language_menu_ui):
-		if language_menu_ui.has_signal("language_menu_closed") and not language_menu_ui.language_menu_closed.is_connected(_on_language_menu_closed):
-			language_menu_ui.language_menu_closed.connect(_on_language_menu_closed)
+		_safe_connect(language_menu_ui, "language_menu_closed", _on_submenu_closed.bind(Submenu.LANGUAGE))
+	if is_instance_valid(about_menu_ui):
+		_safe_connect(about_menu_ui, "about_menu_closed", _on_submenu_closed.bind(Submenu.ABOUT))
+	if is_instance_valid(credits_ui):
+		_safe_connect(credits_ui, "credits_closed", _on_submenu_closed.bind(Submenu.CREDITS))
 
 
-func set_alpha():
-	var parent_name = get_parent()
-	if parent_name and parent_name.name == "MapHUD":
+# ---------------------------------------------------------------------------
+# Utilitários
+# ---------------------------------------------------------------------------
+
+# Devolve a referência atual se válida; senão procura um irmão com esse nome.
+func _find_ui(current: Control, node_name: String) -> Control:
+	if is_instance_valid(current):
+		return current
+	return get_node_or_null("../" + node_name) as Control
+
+
+# Conecta um sinal somente se ele existir e ainda não estiver conectado.
+func _safe_connect(source: Object, signal_name: StringName, callback: Callable) -> void:
+	if not source.has_signal(signal_name):
+		return
+	if not source.is_connected(signal_name, callback):
+		source.connect(signal_name, callback)
+
+
+func _debug(message: String) -> void:
+	if DEBUG_PRINT:
+		print(message)
+
+
+func set_alpha() -> void:
+	var parent_node := get_parent()
+	if parent_node and parent_node.name == "MapHUD":
 		self_modulate.a = ALPHA_FULL
 	else:
 		self_modulate.a = ALPHA_MUTED
+
+
+func _set_hud_visible(value: bool) -> void:
+	if play_game_button:
+		play_game_button.visible = value
+	if pause_button:
+		pause_button.visible = value
+		if value and pause_button.has_method("sync_state"):
+			pause_button.sync_state()
+	if turn_left_button:
+		turn_left_button.visible = value
+	if turn_right_button:
+		turn_right_button.visible = value
+	if level_label:
+		level_label.visible = value
+
+
+func _get_submenu_ui(submenu: Submenu) -> Control:
+	match submenu:
+		Submenu.THEME_SHOP:
+			return theme_shop_ui
+		Submenu.BIOME_SHOP:
+			return biome_shop_ui
+		Submenu.DIFFICULTY:
+			return difficulty_menu_ui
+		Submenu.LANGUAGE:
+			return language_menu_ui
+		Submenu.ABOUT:
+			return about_menu_ui
+		Submenu.CREDITS:
+			return credits_ui
+	return null
+
+
+func _emit_submenu_closed(submenu: Submenu) -> void:
+	match submenu:
+		Submenu.THEME_SHOP:
+			themeshop_closed.emit()
+		Submenu.BIOME_SHOP:
+			biome_shop_closed.emit()
+		Submenu.DIFFICULTY:
+			difficulty_menu_closed.emit()
+		Submenu.LANGUAGE:
+			language_menu_closed.emit()
+		Submenu.ABOUT:
+			about_menu_closed.emit()
+		Submenu.CREDITS:
+			credits_closed.emit()
+
+
+func _submenu_name(submenu: Submenu) -> String:
+	match submenu:
+		Submenu.THEME_SHOP:
+			return "theme shop"
+		Submenu.BIOME_SHOP:
+			return "biome shop"
+		Submenu.DIFFICULTY:
+			return "difficulty menu"
+		Submenu.LANGUAGE:
+			return "language menu"
+		Submenu.ABOUT:
+			return "about menu"
+		Submenu.CREDITS:
+			return "credits"
+	return ""
+
+
+# Fecha o submenu indicado e avisa quem escuta o botão.
+func _close_submenu(submenu: Submenu) -> void:
+	# Zera o estado ANTES de fechar/emitir, para que qualquer listener
+	# síncrono já veja o valor correto.
+	current_submenu = Submenu.NONE
+
+	var ui := _get_submenu_ui(submenu)
+	if is_instance_valid(ui):
+		if ui.has_method("close"):
+			ui.close()
+		else:
+			ui.hide()
+
+	_emit_submenu_closed(submenu)
+
+
+# ---------------------------------------------------------------------------
+# Clique do botão
+# ---------------------------------------------------------------------------
 
 func _on_pressed() -> void:
 	if not is_instance_valid(menu_ui) or not menu_ui.has_method("open") or not menu_ui.has_method("close"):
 		return
 
-	var any_submenu_open := themeshop_avaliable or biome_shop_avaliable or difficulty_menu_avaliable or language_menu_avaliable
-
-	if not menu_avaliable and not any_submenu_open:
+	# Há um submenu aberto: fecha e volta para o Menu principal.
+	if current_submenu != Submenu.NONE:
+		var closing := current_submenu
+		_close_submenu(closing)
 		menu_ui.open()
-		print("Open Menu")
+		_debug("Open Menu from " + _submenu_name(closing))
+		return
 
-	elif menu_avaliable and not any_submenu_open:
+	if menu_is_open:
 		menu_ui.close()
-		print("Close Menu")
-
-	elif themeshop_avaliable:
-		if is_instance_valid(theme_shop_ui) and theme_shop_ui.has_method("close"):
-			theme_shop_ui.close()
-		themeshop_closed.emit()
-		themeshop_avaliable = false
+		_debug("Close Menu")
+	else:
 		menu_ui.open()
-		print("Open Menu from theme shop")
+		_debug("Open Menu")
 
-	elif biome_shop_avaliable:
-		if is_instance_valid(biome_shop_ui):
-			if biome_shop_ui.has_method("close"):
-				biome_shop_ui.close()
-			else:
-				biome_shop_ui.hide()
-		biome_shop_closed.emit()
-		biome_shop_avaliable = false
-		menu_ui.open()
-		print("Open Menu from biome shop")
 
-	elif difficulty_menu_avaliable:
-		if is_instance_valid(difficulty_menu_ui) and difficulty_menu_ui.has_method("close"):
-			difficulty_menu_ui.close()
-		difficulty_menu_closed.emit()
-		difficulty_menu_avaliable = false
-		menu_ui.open()
-		print("Open Menu from difficulty menu")
-
-	elif language_menu_avaliable:
-		if is_instance_valid(language_menu_ui) and language_menu_ui.has_method("close"):
-			language_menu_ui.close()
-		language_menu_closed.emit()
-		language_menu_avaliable = false
-		menu_ui.open()
-		print("Open Menu from language menu")
-
+# ---------------------------------------------------------------------------
+# Reações aos sinais
+# ---------------------------------------------------------------------------
 
 func _on_menu_opened() -> void:
-	menu_avaliable = true
+	menu_is_open = true
 	self_modulate.a = ALPHA_FULL
-	if play_game_button:
-		play_game_button.visible = false
-	if pause_button:
-		pause_button.visible = false
-	if turn_left_button:
-		turn_left_button.visible = false
-	if turn_right_button:
-		turn_right_button.visible = false
-	if level_label:
-		level_label.visible = false
+	_set_hud_visible(false)
+
 
 func _on_menu_closed() -> void:
-	menu_avaliable = false
+	menu_is_open = false
 	set_alpha()
-	if play_game_button:
-		play_game_button.visible = true
-	if pause_button:
-		pause_button.visible = true
-		if pause_button.has_method("sync_state"):
-			pause_button.sync_state()
-	if turn_left_button:
-		turn_left_button.visible = true
-	if turn_right_button:
-		turn_right_button.visible = true
-	if level_label:
-		level_label.visible = true
+	_set_hud_visible(true)
 
-func _on_themeshop_opened() -> void:
-	themeshop_avaliable = true
 
-func _on_biome_shop_opened() -> void:
-	biome_shop_avaliable = true
+func _on_submenu_opened(submenu: Submenu) -> void:
+	current_submenu = submenu
 
-func _on_biome_shop_closed() -> void:
-	biome_shop_avaliable = false
 
-func _on_difficulty_menu_opened() -> void:
-	difficulty_menu_avaliable = true
-
-func _on_difficulty_menu_closed() -> void:
-	difficulty_menu_avaliable = false
-
-func _on_language_menu_opened() -> void:
-	language_menu_avaliable = true
-
-func _on_language_menu_closed() -> void:
-	language_menu_avaliable = false
+func _on_submenu_closed(submenu: Submenu) -> void:
+	# Só limpa se o submenu que fechou é o que estava registrado como aberto,
+	# evitando apagar o estado de outro submenu aberto logo em seguida.
+	if current_submenu == submenu:
+		current_submenu = Submenu.NONE

@@ -14,6 +14,8 @@ signal themeshop_opened
 signal difficulty_menu_opened
 signal biome_shop_opened
 signal language_menu_opened
+signal about_menu_opened
+signal credits_opened
 
 var _reset_countdown_token: int = 0
 var _buy_countdown_token: int = 0
@@ -51,10 +53,13 @@ var _buy_countdown_token: int = 0
 @onready var reset_label = $MenuScroll/MenuVBox/Panel5/ResetLabel
 @onready var back_button = $MenuScroll/MenuVBox/Panel6/BackButton
 @onready var back_button_label = $MenuScroll/MenuVBox/Panel6/BackButton/Label
-@onready var biome_opition = $MenuScroll/MenuVBox/PanelSuperUser/BiomeOption
-@onready var buy_opition = $MenuScroll/MenuVBox/Panel7/BuyOpition
-@onready var buy_button = $MenuScroll/MenuVBox/Panel7/BuyButton
-@onready var buy_button_label = $MenuScroll/MenuVBox/Panel7/BuyButton/Label
+@onready var biome_opition = $MenuScroll/MenuVBox/PanelSuperUser/VBox/BiomeOption
+@onready var buy_opition = $MenuScroll/MenuVBox/PanelSuperUser/VBox/BuyOpition
+@onready var buy_button = $MenuScroll/MenuVBox/PanelSuperUser/VBox/BuyButton
+@onready var buy_button_label = $MenuScroll/MenuVBox/PanelSuperUser/VBox/BuyButton/Label
+@onready var about_button = $MenuScroll/MenuVBox/Panel7a/AboutButton
+@onready var about_button_label = $MenuScroll/MenuVBox/Panel7a/AboutButton/Label
+@onready var about_label = $MenuScroll/MenuVBox/Panel7a/AboutLabel
 @onready var exit_button = $MenuScroll/MenuVBox/Panel8/ExitButton
 @onready var exit_button_label = $MenuScroll/MenuVBox/Panel8/ExitButton/Label
 @onready var reset_confirm = $ConfirmationDialog
@@ -64,6 +69,8 @@ var _buy_countdown_token: int = 0
 @export var biome_shop_ui: Control
 @export var difficulty_menu_ui: Control
 @export var language_menu_ui: Control
+@export var about_menu_ui: Control
+@export var credits_ui: Control
 
 
 func _ready() -> void:
@@ -137,6 +144,10 @@ func _ready() -> void:
 	if is_instance_valid(language_button):
 		if not language_button.pressed.is_connected(_on_language_button_pressed):
 			language_button.pressed.connect(_on_language_button_pressed)
+
+	if is_instance_valid(about_button):
+		if not about_button.pressed.is_connected(_on_about_button_pressed):
+			about_button.pressed.connect(_on_about_button_pressed)
 
 	if is_instance_valid(reset_button):
 		if not reset_button.pressed.is_connected(_on_reset_button_pressed):
@@ -403,6 +414,66 @@ func _on_language_button_pressed() -> void:
 			target_shop.open()
 		elif target_shop.has_method("toggle_shop"):
 			target_shop.toggle_shop()
+
+
+# --- FUNÇÕES DO BOTÃO ABOUT E DOS CRÉDITOS ---
+func _on_about_button_pressed() -> void:
+	menu_button_sound.play()
+	open_about_menu()
+
+# Abre a tela About. Também pode ser chamada por outros scripts.
+func open_about_menu() -> void:
+	var target: Node = _resolve_overlay(about_menu_ui, "AboutMenu", "about_menu_closed")
+	if not is_instance_valid(target):
+		push_warning("Menu: AboutMenu não encontrado.")
+		return
+	about_menu_ui = target as Control
+
+	if menu_music and menu_music.playing:
+		menu_music.stop()
+
+	hide()
+	about_menu_opened.emit()
+	_show_overlay(target)
+
+# Abre a tela de Créditos. Chamada pelo AboutMenu (button_3) depois de se fechar.
+func open_credits() -> void:
+	var target: Node = _resolve_overlay(credits_ui, "Credits", "credits_closed")
+	if not is_instance_valid(target):
+		push_warning("Menu: Credits não encontrado.")
+		open()  # evita deixar o jogador sem nenhuma tela
+		return
+	credits_ui = target as Control
+
+	if menu_music and menu_music.playing:
+		menu_music.stop()
+
+	hide()
+	credits_opened.emit()
+	_show_overlay(target)
+
+# Usa a referência do Inspector; se faltar, procura entre os irmãos pelo nome
+# ou, em último caso, por um nó que tenha open() e o sinal de fechamento esperado.
+func _resolve_overlay(current: Control, node_name: String, closed_signal: String) -> Node:
+	if is_instance_valid(current):
+		return current
+	var parent_node := get_parent()
+	if parent_node == null:
+		return null
+	var by_name := parent_node.get_node_or_null(node_name)
+	if by_name != null:
+		return by_name
+	for sibling in parent_node.get_children():
+		if sibling != self and sibling.has_method("open") and sibling.has_signal(closed_signal):
+			return sibling
+	return null
+
+func _show_overlay(target: Node) -> void:
+	target.show()
+	if target.has_method("open"):
+		target.open()
+	elif target.has_method("toggle_shop"):
+		target.toggle_shop()
 
 
 # --- FUNÇÕES DO BOTÃO COMPRAR MOEDA ---

@@ -1,0 +1,82 @@
+[gd_scene format=3 uid="uid://djv0piflateyu"]
+
+[ext_resource type="Script" uid="uid://cvvr51qtl2ort" path="res://core/scripts/credits.gd" id="1_i5eb1"]
+[ext_resource type="AudioStream" uid="uid://brxmnqktum4un" path="res://core/assets/sounds/fx/menu_button_sound.wav" id="2_c2mg8"]
+[ext_resource type="FontFile" uid="uid://dnnkj3n1uuckt" path="res://core/assets/fonts/Xolonium-Regular.ttf" id="3_t6v74"]
+
+[node name="Credits" type="Control" unique_id=2072664241]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_i5eb1")
+credits_font = ExtResource("3_t6v74")
+
+[node name="MenuBGM" type="AudioStreamPlayer" parent="." unique_id=36966462]
+
+[node name="MenuButtonSound" type="AudioStreamPlayer" parent="." unique_id=374533356]
+stream = ExtResource("2_c2mg8")
+bus = &"fx"
+
+[node name="MenuGlass" type="ColorRect" parent="." unique_id=581547976]
+modulate = Color(0.36862746, 0.36862746, 0.36862746, 0.95686275)
+self_modulate = Color(0.40392157, 0.40392157, 0.40392157, 0.8980392)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="CreditsScroll" type="ScrollContainer" parent="." unique_id=1309478503]
+custom_minimum_size = Vector2(720, 974)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 256.0
+offset_bottom = -50.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CreditsGrid" type="GridContainer" parent="CreditsScroll" unique_id=32996400]
+layout_mode = 2
+columns = 2
+
+[node name="CreditsPanel" type="PanelContainer" parent="." unique_id=1992327016]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -360.0
+offset_right = 360.0
+offset_bottom = 256.0
+grow_horizontal = 2
+
+[node name="TitleLabel" type="Label" parent="CreditsPanel" unique_id=37862837]
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_fonts/font = ExtResource("3_t6v74")
+theme_override_font_sizes/font_size = 44
+text = "MAIN_MENU_TITLE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="JEPLabel" type="Label" parent="CreditsPanel" unique_id=104924140]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_t6v74")
+theme_override_font_sizes/font_size = 32
+text = "James Ellison Productions"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="VersionLabel" type="Label" parent="CreditsPanel" unique_id=711782736]
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_fonts/font = ExtResource("3_t6v74")
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+vertical_alignment = 1

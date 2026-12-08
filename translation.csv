@@ -82,4 +82,14 @@ BUY;Buy;Comprar;买;Comprar
 CD_TEXT_3;"By tapping ""Confirm"", you will be directed to the Play Store to purchase this launcher permanently. Proceed only if you agree.";"Ao tocar em ""Confirmar"", você será direcionado à Play Store para adquirir este lançador de forma permanente. Prossiga apenas se estiver de acordo.";点击“确认”后，您将前往 Play 商店永久购买此发射器。仅在您同意的情况下继续。;"Al tocar en ""Confirmar"", serás dirigido a Play Store para adquirir este lanzador de forma permanente. Continúa solo si estás de acuerdo."
 PRIVACY;Privacy;Privacidade;隐私;Privacidad
 PRIVACY_OPTIONS;Tap to see privacy options;"Toque, para ver as opções de privacidade";点击查看隐私选项。;Toca para ver las opciones de privacidad
-;;;;
+ABOUT;About;Sobre;大约;Acerca de
+ABOUT_LABEL;Legal & Credits;Legal e Créditos;法律与制作人员;Legal y Créditos
+VISIT_THE_PAGE;Visit the Page;Visite a Página;访问页面;Visita una página
+CREDITS;Credits;Créditos;鸣谢;Créditos
+CREDITS_LABEL;Tap to view the credits;"Toque, para ver os créditos";点击查看演职员表。;Toca para ver los créditos
+PRIVACY_POLICY_LABEL;Tap to view the privacy policy;"Toque, para ver a política de privacidade";点击查看隐私政策。;Toca para ver la política de privacidad
+SERVICE_POLICY_LABEL;Tap to view the terms of service;"Toque, para ver os termos de servíços";点击查看服务条款。;Toca para ver los términos de servicio
+VERSION;Version;Versão;版本;Versión
+BGM_TRACK;Soundtrack;Trilha Sonora;原声带;Banda sonora
+ARTIST;Artist (Platform);Artista (Plataforma);艺术家（平台）;Artista (Plataforma)
+ABOUT_NO_BROWSER_MESSAGE;Could not open the browser. The link was copied to the clipboard:;Não foi possível abrir o navegador. O link foi copiado para a área de transferência:;无法打开浏览器。链接已复制到剪贴板：;No se pudo abrir el navegador. El enlace se copió al portapapeles:

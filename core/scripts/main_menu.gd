@@ -9,11 +9,24 @@ var is_game_over: bool = false
 @onready var message_label2 = $HUD/MessageLabel2
 @onready var message_label = $HUD/MessageLabel
 @onready var start_button = $HUD/StartButton
+@onready var hud_version_label = $HUD/VersionLabel
 @onready var hud_fade_fx = $HUD/HUDFadeFX
 @onready var hud_fade_anim = $HUD/HUDFadeAnim
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	
+	if not is_instance_valid(hud_version_label):
+		return
+
+	var version_name: String = str(GameManager.current_version_name)
+	var template: String = tr("VERSION")
+
+	if "%s" in template:
+		hud_version_label.text = template % version_name
+	else:
+		hud_version_label.text = "%s %s" % [template, version_name]
+	
 	if hud_fade_anim:
 		hud_fade_anim.play("fade_in")
 	if main_menu_music:

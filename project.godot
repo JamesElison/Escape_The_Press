@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="escape_the_press"
-run/main_scene="uid://cxw1n1qnststx"
+run/main_scene="uid://dgcp3nt61owct"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="uid://buciu0b4gawp3"
 
