@@ -5,7 +5,7 @@ var ongoing: bool = false
 var reset_panel_show: bool = false
 var panel_super_user_show: bool = false
 var secret_menu_panel_show: bool = false
-var current_version_name: String = "0.10.35"
+var current_version_name: String = "0.10.36"
 
 # --- CONTROLE DO MODO DEMONSTRAÇÃO (ATTRACT MODE) ---
 var is_attract_mode: bool = false      # True quando o jogo está rodando a demo sozinho

@@ -25,6 +25,9 @@ signal secret_menu_closed
 const ALPHA_MUTED: float = 1.0  # valor original: 130.0 / 255.0 (efeito desativado)
 const ALPHA_FULL: float = 1.0
 
+const TEX_MENU: Texture2D = preload("res://core/assets/HUD/menu_button.png")
+const TEX_BACK: Texture2D = preload("res://core/assets/HUD/back_button.png")
+
 # Coloque em false para silenciar os prints de debug.
 const DEBUG_PRINT: bool = true
 
@@ -52,6 +55,7 @@ func _ready() -> void:
 		pressed.connect(_on_pressed)
 
 	set_alpha()
+	_update_texture()
 
 	# Resolve as referências que não foram atribuídas no Inspector.
 	menu_ui = _find_ui(menu_ui, "Menu")
@@ -97,6 +101,12 @@ func _ready() -> void:
 # ---------------------------------------------------------------------------
 # Utilitários
 # ---------------------------------------------------------------------------
+
+func _update_texture() -> void:
+	if menu_is_open or current_submenu != Submenu.NONE:
+		texture_normal = TEX_BACK
+	else:
+		texture_normal = TEX_MENU
 
 # Devolve a referência atual se válida; senão procura um irmão com esse nome.
 func _find_ui(current: Control, node_name: String) -> Control:
@@ -245,20 +255,30 @@ func _on_menu_opened() -> void:
 	menu_is_open = true
 	self_modulate.a = ALPHA_FULL
 	_set_hud_visible(false)
+	_update_texture()
 
+
+#func _on_menu_closed() -> void:
+	#menu_is_open = false
+	#set_alpha()
+	#_set_hud_visible(true)
+	#_update_texture()
 
 func _on_menu_closed() -> void:
 	menu_is_open = false
+	if current_submenu != Submenu.NONE:
+		return
 	set_alpha()
 	_set_hud_visible(true)
+	_update_texture()
 
 
 func _on_submenu_opened(submenu: Submenu) -> void:
 	current_submenu = submenu
+	_update_texture()
 
 
 func _on_submenu_closed(submenu: Submenu) -> void:
-	# Só limpa se o submenu que fechou é o que estava registrado como aberto,
-	# evitando apagar o estado de outro submenu aberto logo em seguida.
 	if current_submenu == submenu:
 		current_submenu = Submenu.NONE
+	_update_texture()
