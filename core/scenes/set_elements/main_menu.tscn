@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" uid="uid://djv0piflateyu" path="res://core/scenes/set_elements/credits.tscn" id="13_m5nf3"]
 [ext_resource type="PackedScene" uid="uid://c6wmhxdyo1py2" path="res://core/scenes/set_elements/secret_menu.tscn" id="13_s42kg"]
 [ext_resource type="PackedScene" uid="uid://bawcslu2fdi4u" path="res://core/scenes/singletons/version_checker.tscn" id="15_q5yl5"]
+[ext_resource type="Texture2D" uid="uid://0b1adjfk3wp1" path="res://core/assets/HUD/escape_the_press_title.png" id="19_s42kg"]
 
 [sub_resource type="Animation" id="Animation_fhvbq"]
 length = 0.001
@@ -104,7 +105,14 @@ texture = ExtResource("1_y7ek6")
 expand_mode = 1
 stretch_mode = 6
 
+[node name="EscapeThePressTitle" type="Sprite2D" parent="HUD" unique_id=1723560992]
+texture_filter = 6
+position = Vector2(360, 160)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("19_s42kg")
+
 [node name="MessageLabel" type="Label" parent="HUD" unique_id=144190612]
+visible = false
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
@@ -118,11 +126,11 @@ theme_override_colors/font_outline_color = Color(0.7372549, 0.7372549, 0.7372549
 theme_override_constants/outline_size = 15
 theme_override_fonts/font = ExtResource("7_0jp4f")
 theme_override_font_sizes/font_size = 64
-text = "MAIN_MENU_TITLE"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="MessageLabel2" type="Label" parent="HUD" unique_id=501870911]
+visible = false
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
@@ -221,7 +229,7 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.2509804, 0.7019608, 0.93333334, 1)
 theme_override_constants/outline_size = 0
 theme_override_fonts/font = ExtResource("7_0jp4f")
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 38
 text = "MAIN_MENU_BUTTON"
 horizontal_alignment = 1
 vertical_alignment = 1
