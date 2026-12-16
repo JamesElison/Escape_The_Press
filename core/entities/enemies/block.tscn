@@ -1497,6 +1497,7 @@ volume_db = 5.0
 bus = &"fx"
 
 [node name="BlockSprite" type="Sprite2D" parent="." unique_id=6446511]
+texture_filter = 6
 texture = ExtResource("6_oqjew")
 
 [node name="BlockShape" type="CollisionShape2D" parent="." unique_id=1474964178]

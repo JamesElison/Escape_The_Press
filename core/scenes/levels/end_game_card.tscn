@@ -83,7 +83,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(0, -3350)]
+"values": [Vector2(0, -4580)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -120,10 +120,10 @@ tracks/1/path = NodePath("HUD/Credits:position")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 2.0227723, 115.01008),
+"times": PackedFloat32Array(0, 115, 115.01956),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector2(0, 0), Vector2(0, 0), Vector2(0, -3350)]
+"values": [Vector2(0, -800), Vector2(0, -4580), Vector2(0, -4580)]
 }
 
 [sub_resource type="Animation" id="Animation_cj4s1"]
@@ -1997,7 +1997,7 @@ texture_filter = 6
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_bottom = 3350.0
+offset_bottom = 4893.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("4_1tu0e")
