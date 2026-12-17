@@ -12,6 +12,7 @@ signal secret_menu_closed
 
 const RESET_MENU_SHOW_ID = "idjeprst"
 const SUPER_USER_MENU_SHOW_ID = "idjepqv"
+const ONE_MILLION_COINS = "idjep1m"
 
 
 func _ready() -> void:
@@ -68,6 +69,10 @@ func _on_button_0_pressed() -> void:
 	elif code == RESET_MENU_SHOW_ID:
 		menu_button_sound.play()
 		GameManager.reset_panel_show = true
+		line_edit.clear()
+	elif code == ONE_MILLION_COINS:
+		menu_button_sound.play()
+		GameManager.add_coins(1_000_000)
 		line_edit.clear()
 
 
