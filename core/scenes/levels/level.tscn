@@ -6,7 +6,7 @@
 [ext_resource type="AudioStream" uid="uid://b3d8ult005tcc" path="res://core/assets/sounds/fx/white_spawn.wav" id="4_w1ej8"]
 [ext_resource type="AudioStream" uid="uid://bl2wopveer2kn" path="res://core/assets/sounds/fx/warning_sound.wav" id="5_5p453"]
 [ext_resource type="AudioStream" uid="uid://cdlfo78wrwyoy" path="res://core/assets/sounds/fx/piep_warning.wav" id="6_p3mpu"]
-[ext_resource type="AudioStream" uid="uid://c37tvmby081i6" path="res://core/assets/sounds/level_music/gameover.wav" id="7_3qws5"]
+[ext_resource type="AudioStream" uid="uid://cidodxxa1yrss" path="res://core/assets/sounds/level_music/gameover.ogg" id="7_3qws5"]
 [ext_resource type="AudioStream" uid="uid://dgcvu1lrd73fi" path="res://core/assets/sounds/fx/victory_fx.wav" id="8_pp58j"]
 [ext_resource type="AudioStream" uid="uid://dn085gkcnei50" path="res://core/assets/sounds/level_music/Victory.ogg" id="9_g0v08"]
 [ext_resource type="AudioStream" uid="uid://cpnp8543owmwd" path="res://core/assets/sounds/fx/press_stop_count.wav" id="10_gk7yi"]

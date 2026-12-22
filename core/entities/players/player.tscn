@@ -295,16 +295,14 @@ volume_db = 8.0
 bus = &"fx"
 
 [node name="PlayerJet" parent="." unique_id=1267859165 instance=ExtResource("3_xjycu")]
-position = Vector2(-2, 46)
+position = Vector2(0, 46)
 
 [node name="PlayerJetRight" parent="." unique_id=1673234952 instance=ExtResource("3_xjycu")]
-visible = false
 position = Vector2(45, 34)
 rotation = -0.7853982
 
 [node name="PlayerJetLeft" parent="." unique_id=1600728544 instance=ExtResource("3_xjycu")]
-visible = false
-position = Vector2(-44, 29)
+position = Vector2(-45, 34)
 rotation = 0.7853982
 
 [node name="LaserRayCast" type="RayCast2D" parent="." unique_id=1527978726]

@@ -12,7 +12,7 @@ const COIN_UNLOCK_PRICE := 100000
 
 var _pending_purchase_item: Dictionary = {}
 var _confirm_countdown_token: int = 0
-var _awaiting_iap_purchase_in_shop: bool = false
+var _awaited_launcher_id: String = ""  # Compra IAP iniciada nesta loja
 
 var items_catalog: Array[Dictionary] = [
 	{
@@ -138,7 +138,7 @@ func _on_item_buy_requested(item_data: Dictionary) -> void:
 	var item_id: String = str(item_data.get("id", ""))
 	var is_unlocked = (item_id == "marble") or (item_id in GameManager.unlocked_launchers)
 	
-	if GameManager.is_choosing_temporary_launcher and not is_unlocked:
+	if GameManager.is_choosing_temporary_launcher:
 		_apply_bonus_temporary_launcher_and_return_to_map(item_id)
 		return
 	
@@ -153,6 +153,8 @@ func _on_item_buy_requested(item_data: Dictionary) -> void:
 		if GameManager.remove_coins(coin_cost):
 			_complete_launcher_unlock_and_equip(item_id)
 		return
+	if not Platform.has_billing:
+		return  # Web: só é possível comprar com moedas
 
 	# Se tiver < 100.000 moedas, abre a caixa de confirmação com trava de contagem de 10 a 0
 	_pending_purchase_item = item_data.duplicate()
@@ -207,7 +209,7 @@ func _on_confirmation_dialog_confirmed() -> void:
 
 	var iap := get_node_or_null("/root/InAppManager")
 	if is_instance_valid(iap) and iap.has_method("buy_launcher"):
-		_awaiting_iap_purchase_in_shop = true
+		_awaited_launcher_id = item_id
 		iap.buy_launcher(item_id)
 	else:
 		push_warning("InAppManager indisponível para compra de lançador.")
@@ -218,7 +220,7 @@ func _on_confirmation_dialog_canceled() -> void:
 	if is_instance_valid(ok_btn):
 		ok_btn.disabled = false
 	_pending_purchase_item.clear()
-	_awaiting_iap_purchase_in_shop = false
+	_awaited_launcher_id = ""
 	if is_instance_valid(confirmation_dialog):
 		confirmation_dialog.hide()
 
@@ -227,18 +229,14 @@ func _on_iap_launcher_purchased(launcher_id: String) -> void:
 		return
 	if not (launcher_id in GameManager.unlocked_launchers):
 		GameManager.unlocked_launchers.append(launcher_id)
-	GameManager.equip_launcher_scenario(launcher_id)
 	refresh_all_items()
-	EventBus.launcher_changed.emit(launcher_id)
-	if visible and _awaiting_iap_purchase_in_shop and is_inside_tree():
-		_awaiting_iap_purchase_in_shop = false
+	if visible and launcher_id == _awaited_launcher_id and is_inside_tree():
+		_awaited_launcher_id = ""
 		await get_tree().create_timer(0.3, true).timeout
 		if not is_instance_valid(self) or not is_inside_tree():
 			return
 		close()
 		_reload_game_play_area()
-	else:
-		_awaiting_iap_purchase_in_shop = false
 
 func _complete_launcher_unlock_and_equip(item_id: String) -> void:
 	if item_id == "":
@@ -246,9 +244,8 @@ func _complete_launcher_unlock_and_equip(item_id: String) -> void:
 	if not (item_id in GameManager.unlocked_launchers):
 		GameManager.unlocked_launchers.append(item_id)
 		
-	GameManager.equip_launcher_scenario(item_id)
+	GameManager.equip_purchased_launcher(item_id)
 	refresh_all_items()
-	EventBus.launcher_changed.emit(item_id)
 	if is_inside_tree():
 		await get_tree().create_timer(0.3, true).timeout
 	if not is_instance_valid(self) or not is_inside_tree():
@@ -266,7 +263,6 @@ func _on_item_equip_requested(item_data: Dictionary) -> void:
 	
 	GameManager.equip_launcher_scenario(item_id)
 	refresh_all_items()
-	EventBus.launcher_changed.emit(item_id)
 	close()
 	if not GameManager.is_choosing_temporary_launcher:
 		_reload_game_play_area()
@@ -308,7 +304,7 @@ func open() -> void:
 	if not is_inside_tree():
 		return
 	_pending_purchase_item.clear()
-	_awaiting_iap_purchase_in_shop = false
+	_awaited_launcher_id = ""
 	if is_instance_valid(theme_shop_music) and not GameManager.is_bgm_muted:
 		theme_shop_music.play()
 	populate_shop()
@@ -320,7 +316,7 @@ func open() -> void:
 func close() -> void:
 	_confirm_countdown_token += 1
 	_pending_purchase_item.clear()
-	_awaiting_iap_purchase_in_shop = false
+	_awaited_launcher_id = ""
 	if is_instance_valid(confirmation_dialog):
 		confirmation_dialog.hide()
 	GameManager.is_choosing_temporary_launcher = false

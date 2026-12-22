@@ -215,7 +215,7 @@ func _get_blocks_in_bottom_3_rows() -> Array[Node2D]:
 
 	return candidates
 
-func trigger_mystery_reward() -> void:
+func trigger_mystery_reward(bloco_atingido: Node2D = null) -> void:
 	current_mystery_block = null
 	var reward_type = randi() % 2
 	
@@ -230,7 +230,7 @@ func trigger_mystery_reward() -> void:
 		var all_blocks = get_tree().get_nodes_in_group("blocks")
 		var valid_blocks: Array[Node2D] = []
 		for b in all_blocks:
-			if is_instance_valid(b) and not b.get("is_being_destroyed"):
+			if is_instance_valid(b) and b != bloco_atingido and not b.get("is_being_destroyed") and not b.get("droped_block") and not b.block_color in [3, 7]:
 				valid_blocks.append(b)
 				
 		if not valid_blocks.is_empty():

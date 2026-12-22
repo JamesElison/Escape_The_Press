@@ -80,32 +80,46 @@ func _ready() -> void:
 		_trigger_portal_sequence()
 		return
 	
-	# Comportamento padrão para níveis normais
-	var previous_level = max(1, current_level - 1) if current_level > 1 else 1
-	place_player_at_stop(previous_level)
-	update_camera_to_player()
-	
-	if map_bgm and not GameManager.is_bgm_muted:
-		map_bgm.play()
-		
-	if current_level > 1 and previous_level != current_level:
-		await get_tree().create_timer(0.4).timeout
-		if not is_instance_valid(self) or not is_inside_tree():
-			return
-		move_player_to_stop(current_level, 2.0)
-
-	# Conecta os sinais de map_player:
+	# Conecta os sinais ANTES de posicionar, para o arrived_at_stop disparar
 	if is_instance_valid(map_player):
 		if not map_player.arrived_at_stop.is_connected(arrived_at_stop):
 			map_player.arrived_at_stop.connect(arrived_at_stop)
 		if not map_player.in_transit.is_connected(in_transit):
 			map_player.in_transit.connect(in_transit)
 
+	var came_from_level: bool = GameManager.map_should_animate_arrival
+	GameManager.map_should_animate_arrival = false
+
+	var start_stop: int = current_level
+	if came_from_level and current_level > 1:
+		start_stop = current_level - 1
+
+	place_player_at_stop(start_stop)
+	update_camera_to_player()
+
+	if map_bgm and not GameManager.is_bgm_muted:
+		map_bgm.play()
+
+	if start_stop != current_level:
+		await get_tree().create_timer(0.4).timeout
+		if not is_instance_valid(self) or not is_inside_tree():
+			return
+		move_player_to_stop(current_level, 2.0)
+	else:
+		_ensure_stopped_at_current()
+
 func _exit_tree() -> void:
 	if is_instance_valid(AdManager) and AdManager.has_signal("rewarded_earned"):
 		if AdManager.rewarded_earned.is_connected(_on_launcher_rewarded_earned):
 			AdManager.rewarded_earned.disconnect(_on_launcher_rewarded_earned)
 
+func _ensure_stopped_at_current() -> void:
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
+	if not map_player_stoped:
+		arrived_at_stop(null)
 
 func _check_portal_energy_stop_visibility() -> void:
 	if portal_energy_stop:
@@ -275,18 +289,24 @@ func arrived_at_stop(_stop_area: Area2D) -> void:
 	if current_level in [6, 12, 18, 24, 32, 38, 44]:
 		AdManager.show_interstitial()
 		
-	# (2) Rewarded nas casas 10, 30 e 40
+		# (2) Rewarded nas casas 10, 30 e 40
 	elif current_level in [10, 30, 40]:
-		_show_rewarded_ad_prompt()
-	
+		if Platform.has_ads:
+			_show_rewarded_ad_prompt()
+
 	# (3) Rewarded nas casas 15, 25 e 35
 	elif current_level in [15, 25, 35]:
-		if _launcher_choice_handled_level != current_level:
-			_show_rewarded_ad_prompt_2()
+		if GameManager.launcher_choice_done_stop != GameManager.get_stop_key():
+			if Platform.has_ads:
+				_show_rewarded_ad_prompt_2()
+			else:
+				_grant_launcher_choice_without_ad()
 	
 	# --- VERIFICAÇÃO DE LANÇADOR TEMPORÁRIO (Casas 5, 20 e 45) ---
-	if current_level in [5, 20, 45]:
+	if current_level in [5, 20, 45] and GameManager.bonus_done_stop != GameManager.get_stop_key():
 		_trigger_temporary_launcher_bonus()
+
+
 
 func in_transit(_stop_area: Area2D) -> void:
 	map_player_stoped = false
@@ -305,6 +325,9 @@ func _show_rewarded_ad_prompt() -> void:
 	if not confirmation_dialog.canceled.is_connected(_on_confirmation_dialog_canceled):
 		confirmation_dialog.canceled.connect(_on_confirmation_dialog_canceled)
 
+func _grant_launcher_choice_without_ad() -> void:
+	_launcher_choice_handled_level = current_level
+	_on_launcher_rewarded_earned("launcher_choice")
 
 # --- POPUP PARA ASSISTIR ANÚNCIO DE RECOMPENSA (ESCOLHA O LAUNCHER POR UMA RODADA)---
 func _show_rewarded_ad_prompt_2() -> void:
@@ -407,6 +430,8 @@ func _on_theme_shop_closed_after_bonus() -> void:
 	if not is_instance_valid(self) or not is_inside_tree():
 		return
 	_launcher_choice_handled_level = current_level
+	GameManager.launcher_choice_done_stop = GameManager.get_stop_key()
+	GameManager.save_game_data()
 	map_player_stoped = true
 	place_player_at_stop(current_level)
 	update_camera_to_player()
@@ -430,6 +455,7 @@ func _trigger_temporary_launcher_bonus() -> void:
 	if chosen_theme == "":
 		return
 
+	GameManager.bonus_done_stop = GameManager.get_stop_key()  # Antes de equipar, para entrar no save
 	GameManager.equip_temporary_launcher(chosen_theme, 1)
 
 	var launcher_title: String = chosen_theme

@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://brvloh14dynlk" path="res://core/scripts/map.gd" id="1_efgaw"]
 [ext_resource type="Texture2D" uid="uid://gggx07p3di3k" path="res://core/assets/background/maps/0_crystal_palace/map.png" id="2_7sxvw"]
-[ext_resource type="AudioStream" uid="uid://bfi4kb2n54rpw" path="res://core/assets/sounds/level_music/map_1_bgm.wav" id="2_vyo3s"]
-[ext_resource type="AudioStream" uid="uid://clisrb7xsrjn3" path="res://core/assets/sounds/level_music/end_music.wav" id="3_dqgx4"]
+[ext_resource type="AudioStream" uid="uid://dkj3x3q7pqcyx" path="res://core/assets/sounds/level_music/map_1_bgm.ogg" id="2_vyo3s"]
+[ext_resource type="AudioStream" uid="uid://ctofhvlnocsps" path="res://core/assets/sounds/level_music/end_music.ogg" id="3_dqgx4"]
 [ext_resource type="Shader" uid="uid://dqx6lma6pgm05" path="res://core/entities/effects/CrystalMap/portal_swirl.gdshader" id="4_t3iat"]
 [ext_resource type="Texture2D" uid="uid://fui6oo5j4sfa" path="res://core/assets/background/stop/portal.png" id="5_vsenb"]
 [ext_resource type="Texture2D" uid="uid://3v1at2l0udou" path="res://core/assets/background/stop/energy_stop.png" id="7_0i2xg"]

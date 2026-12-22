@@ -13,6 +13,9 @@ var is_game_over: bool = false
 @onready var hud_fade_fx = $HUD/HUDFadeFX
 @onready var hud_fade_anim = $HUD/HUDFadeAnim
 
+@onready var privacy_checker: ConfirmationDialog = $HUD/PrivacyChecker
+@onready var version_checker: ConfirmationDialog = $HUD/VersionChecker
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	# 1) Primeiro de tudo: aplica o 1º quadro do fade_in ANTES do primeiro desenho da cena
@@ -32,6 +35,12 @@ func _ready() -> void:
 			hud_version_label.text = template % version_name
 		else:
 			hud_version_label.text = "%s %s" % [template, version_name]
+
+		# Política de privacidade / versão
+	if privacy_checker.show_if_needed():
+		privacy_checker.accepted.connect(version_checker.start_check, CONNECT_ONE_SHOT)
+	else:
+		version_checker.start_check()
 
 	# 4) Música só depois do fade
 	if is_instance_valid(hud_fade_anim):

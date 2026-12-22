@@ -1,4 +1,4 @@
-extends GPUParticles2D
+extends CPUParticles2D
 
 func setup(texture_path: String) -> void:
 	# Carrega a textura correspondente à cor do bloco destruído

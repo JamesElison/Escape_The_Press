@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://ckx0x8fymnckc" path="res://core/scripts/main_menu.gd" id="1_vu0n6"]
 [ext_resource type="Texture2D" uid="uid://cuyulpxg23d10" path="res://core/assets/background/main_menu_background.jpg" id="1_y7ek6"]
-[ext_resource type="AudioStream" uid="uid://b73igg8wd6yah" path="res://core/assets/sounds/level_music/main_menu_music.wav" id="4_iiujd"]
+[ext_resource type="AudioStream" uid="uid://cxbyrpquvx1qo" path="res://core/assets/sounds/level_music/main_menu_music.ogg" id="4_iiujd"]
 [ext_resource type="PackedScene" uid="uid://7aa4wwaqc1dy" path="res://core/scenes/set_elements/menu_button.tscn" id="4_ndiue"]
 [ext_resource type="AudioStream" uid="uid://da6h721wmnfn1" path="res://core/assets/sounds/fx/start_button_sound.wav" id="5_h2l0b"]
 [ext_resource type="PackedScene" uid="uid://blkqtq0hqji30" path="res://core/scenes/set_elements/menu.tscn" id="5_lsx1n"]
@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" uid="uid://c6wmhxdyo1py2" path="res://core/scenes/set_elements/secret_menu.tscn" id="13_s42kg"]
 [ext_resource type="PackedScene" uid="uid://bawcslu2fdi4u" path="res://core/scenes/singletons/version_checker.tscn" id="15_q5yl5"]
 [ext_resource type="Texture2D" uid="uid://0b1adjfk3wp1" path="res://core/assets/HUD/escape_the_press_title.png" id="19_s42kg"]
+[ext_resource type="PackedScene" uid="uid://dsi2ei0tu0efo" path="res://core/scenes/singletons/privacy_checker.tscn" id="20_d6m2i"]
 
 [sub_resource type="Animation" id="Animation_fhvbq"]
 length = 0.001
@@ -262,6 +263,10 @@ color = Color(0, 0, 0, 1)
 
 [node name="HUDFadeAnim" type="AnimationPlayer" parent="HUD" unique_id=368756014]
 libraries/ = SubResource("AnimationLibrary_qy31s")
+
+[node name="PrivacyChecker" parent="HUD" unique_id=1073947568 instance=ExtResource("20_d6m2i")]
+position = Vector2i(0, 36)
+visible = false
 
 [node name="VersionChecker" parent="HUD" unique_id=1010853168 instance=ExtResource("15_q5yl5")]
 size = Vector2i(519, 104)

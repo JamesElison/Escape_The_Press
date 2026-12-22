@@ -2,11 +2,11 @@
 
 [ext_resource type="Texture2D" uid="uid://da2xmamoyc8pl" path="res://core/assets/background/1_ancient_ruins.jpg" id="1_ad7j6"]
 [ext_resource type="Script" uid="uid://0ul35sqx5i5c" path="res://core/resources/theme_data.gd" id="1_eh8qf"]
-[ext_resource type="AudioStream" uid="uid://bm86xfm7wmuo7" path="res://core/assets/sounds/level_music/1_ancient_ruins.wav" id="2_dr4nr"]
+[ext_resource type="AudioStream" uid="uid://bkwwms3xrqq55" path="res://core/assets/sounds/level_music/1_ancient_ruins.ogg" id="2_dr4nr"]
 [ext_resource type="Texture2D" uid="uid://beirohdqi8bk" path="res://core/assets/background/cards/ancient_ruins.jpg" id="3_hluqb"]
-[ext_resource type="AudioStream" uid="uid://k5v04075bxf7" path="res://core/assets/sounds/level_music/1_ancient_ruins_card_view_bgm.wav" id="4_b4ffe"]
+[ext_resource type="AudioStream" uid="uid://bi6f2la4fti7x" path="res://core/assets/sounds/level_music/1_ancient_ruins_card_view_bgm.ogg" id="4_b4ffe"]
 [ext_resource type="Texture2D" uid="uid://dw6hce2hexuxd" path="res://core/assets/sprites/set_objects/specific_floor/1_floor_stone.png" id="6_d6wfh"]
-[ext_resource type="AudioStream" uid="uid://bfi4kb2n54rpw" path="res://core/assets/sounds/level_music/map_1_bgm.wav" id="7_as7tn"]
+[ext_resource type="AudioStream" uid="uid://dkj3x3q7pqcyx" path="res://core/assets/sounds/level_music/map_1_bgm.ogg" id="7_as7tn"]
 [ext_resource type="Texture2D" uid="uid://taujwcjqgch5" path="res://core/assets/background/maps/1_anciente_ruins/map_anciente_ruins.jpg" id="9_cu3ad"]
 
 [resource]

@@ -3,38 +3,32 @@
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_66vjf"]
 blend_mode = 1
 
-[sub_resource type="Gradient" id="Gradient_66vjf"]
-offsets = PackedFloat32Array(0, 0.17032968, 0.43406594, 0.96153843)
-colors = PackedColorArray(0.12156863, 0.58431375, 1, 1, 0.19607843, 0.24705882, 0.98039216, 1, 0.12941177, 0, 1, 1, 0.29411766, 1, 1, 1)
+[sub_resource type="Gradient" id="Gradient_hx3wh"]
+interpolation_mode = 2
+offsets = PackedFloat32Array(0, 0.6818182, 0.9958678)
+colors = PackedColorArray(0.25882354, 0.05490196, 0.99607843, 1, 0.3764706, 0.7882353, 0.9137255, 1, 0.7137255, 1, 1, 1)
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_66vjf"]
-gradient = SubResource("Gradient_66vjf")
-
-[sub_resource type="Curve" id="Curve_sdio1"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+[sub_resource type="Curve" id="Curve_hx3wh"]
+_limits = [-1.0, 1.0, 0.0, 1.0]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.1286713, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="CurveTexture" id="CurveTexture_sdio1"]
-curve = SubResource("Curve_sdio1")
-
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ur5tw"]
-particle_flag_disable_z = true
-emission_shape = 3
-emission_box_extents = Vector3(10, 10, 0)
-direction = Vector3(0, 1, 0)
-spread = 15.0
-initial_velocity_min = 10.0
-initial_velocity_max = 20.0
-gravity = Vector3(0, 10, 0)
-scale_min = 5.0
-scale_max = 10.0
-scale_curve = SubResource("CurveTexture_sdio1")
-color_ramp = SubResource("GradientTexture1D_66vjf")
-
-[node name="PlayerJet" type="GPUParticles2D" unique_id=1267859165]
+[node name="PlayerJet" type="CPUParticles2D" unique_id=1406425213]
 material = SubResource("CanvasItemMaterial_66vjf")
 position = Vector2(1, 0)
-amount = 200
-lifetime = 1.5
+amount = 400
 preprocess = 1.0
-process_material = SubResource("ParticleProcessMaterial_ur5tw")
+speed_scale = 3.0
+fixed_fps = 30
+local_coords = true
+emission_shape = 6
+emission_ring_inner_radius = 10.0
+emission_ring_radius = 1.0
+gravity = Vector2(0, 50)
+scale_amount_min = 2.0
+scale_amount_max = 3.0
+color = Color(0.25882354, 0.34509805, 1, 1)
+color_ramp = SubResource("Gradient_hx3wh")
+hue_variation_min = 1.0
+hue_variation_max = 1.0
+hue_variation_curve = SubResource("Curve_hx3wh")

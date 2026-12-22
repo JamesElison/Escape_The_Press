@@ -198,6 +198,8 @@ func _ready() -> void:
 
 	_update_buy_game_label_state()
 	button_disabled()
+	if Platform.is_web and is_instance_valid(exit_button):
+		exit_button.get_parent().hide()   # Panel8
 
 # Mostra/esconde os painéis secretos conforme o estado guardado no GameManager.
 # Chamada no _ready(), a cada open() e pelos Créditos ao liberar o menu secreto.
@@ -538,7 +540,7 @@ func _on_privacy_option_button_pressed() -> void:
 
 # --- FUNÇÕES DO BOTÃO BUY GAME ---
 func button_disabled() -> void:
-	if GameManager.is_premium == true:
+	if GameManager.is_premium == true or not Platform.has_billing:
 		panel_4_d.hide()
 
 func _on_buy_game_button_pressed() -> void:

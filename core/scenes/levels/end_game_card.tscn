@@ -1,7 +1,7 @@
 [gd_scene format=4 uid="uid://c4jalrn7f3djp"]
 
 [ext_resource type="Script" uid="uid://bxkvteexygmcp" path="res://core/scripts/end_game_card.gd" id="1_dq04j"]
-[ext_resource type="AudioStream" uid="uid://ba6mxh7ll8ys3" path="res://core/assets/sounds/level_music/end_game_music.wav" id="1_ryp2p"]
+[ext_resource type="AudioStream" uid="uid://dnkmq01rm1ul3" path="res://core/assets/sounds/level_music/end_game_music.ogg" id="1_ryp2p"]
 [ext_resource type="Texture2D" uid="uid://cagfsjel52a4u" path="res://core/assets/background/end_game_card.jpg" id="2_pdcjo"]
 [ext_resource type="Texture2D" uid="uid://qpbu3pxs76eq" path="res://core/assets/background/credits.png" id="4_1tu0e"]
 [ext_resource type="Texture2D" uid="uid://dkv6dpoj6pds" path="res://core/assets/HUD/start_button_2.png" id="4_dwdw3"]

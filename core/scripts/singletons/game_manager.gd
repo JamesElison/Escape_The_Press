@@ -5,7 +5,7 @@ var ongoing: bool = false
 var reset_panel_show: bool = false
 var panel_super_user_show: bool = false
 var secret_menu_panel_show: bool = false
-var current_version_name: String = "0.10.40"
+var current_version_name: String = "0.10.41"
 
 # --- CONTROLE DO MODO DEMONSTRAÇÃO (ATTRACT MODE) ---
 var is_attract_mode: bool = false      # True quando o jogo está rodando a demo sozinho
@@ -45,6 +45,9 @@ var losses_since_last_ad: int = 0
 # Lançadores (Itens equipáveis da lojinha)
 var unlocked_launchers: Array[String] = ["marble"]
 var equipped_launcher: String = "marble"
+var bonus_done_stop: String = ""  # Casa em que o sorteio não deve se repetir ("bioma:casa")
+var launcher_choice_done_stop: String = ""  # "bioma:casa" em que a escolha de launcher já foi feita
+var map_should_animate_arrival: bool = false  # NÃO é salva: só true logo após vencer uma fase
 
 # --- SISTEMA DE TEMA TEMPORÁRIO (TESTE) ---
 var temporary_launcher: String = ""  # Se preenchido, usa este lançador temporariamente
@@ -212,6 +215,15 @@ func equip_launcher_scenario(launcher_id: String) -> void:
 		EventBus.launcher_changed.emit(equipped_launcher)
 		save_game_data()
 
+# --- LANÇADOR RECÉM-COMPRADO ---
+func get_stop_key() -> String:
+	return "%s:%d" % [current_biome, current_level]
+
+func equip_purchased_launcher(launcher_id: String) -> void:
+	if launcher_themes_catalog.has(launcher_id):
+		bonus_done_stop = get_stop_key()  # Antes de equipar, para já entrar no save
+		equip_launcher_scenario(launcher_id)
+
 # --- CONTROLE DE BIOMAS CONQUISTADOS, ALCANÇADOS E SELEÇÃO PELA BIOME_SHOP ---
 func _unlock_biome(biome_id: String) -> void:
 	if biome_id in LAUNCHER_ORDER and not biome_id in unlocked_biomes:
@@ -343,6 +355,9 @@ func reset_level_progress() -> void:
 	save_game_data()
 
 func advance_to_next_level() -> void:
+	bonus_done_stop = ""  # Fase vencida: libera o próximo sorteio
+	launcher_choice_done_stop = ""
+	map_should_animate_arrival = true
 	_unlock_biome(current_biome)
 	if current_level >= 45:
 		just_beat_final_level = true
@@ -443,8 +458,10 @@ func save_game_data() -> void:
 			"losses_since_last_ad": losses_since_last_ad,
 			"unlocked_launchers": unlocked_launchers,
 			"equipped_launcher": equipped_launcher,
+			"bonus_done_stop": bonus_done_stop,
 			"current_biome": current_biome,
 			"launcher_level_progress": launcher_level_progress,
+			"launcher_choice_done_stop": launcher_choice_done_stop,
 			"unlocked_biomes": unlocked_biomes,
 			"completed_biomes": completed_biomes,
 			"revisited_after_completion": revisited_after_completion,
@@ -487,6 +504,8 @@ func load_game_data() -> void:
 					unlocked_launchers.append(str(l))
 					
 				equipped_launcher = save_dict.get("equipped_launcher", "marble")
+				bonus_done_stop = save_dict.get("bonus_done_stop", "")
+				launcher_choice_done_stop = save_dict.get("launcher_choice_done_stop", "")
 				current_biome = save_dict.get("current_biome", "crystal_palace")
 				launcher_level_progress = save_dict.get("launcher_level_progress", {
 					"crystal_palace": 1,
@@ -552,6 +571,9 @@ func reset_all_save_data() -> void:
 	losses_since_last_ad = 0
 	unlocked_launchers = ["marble"]
 	equipped_launcher = "marble"
+	bonus_done_stop = ""
+	launcher_choice_done_stop = ""
+	map_should_animate_arrival = false
 	current_biome = "crystal_palace"
 	unlocked_biomes = ["crystal_palace"]
 	completed_biomes.clear()

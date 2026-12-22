@@ -7,10 +7,10 @@ const JSON_URL: String = "https://raw.githubusercontent.com/JamesElison/Escape_T
 const PLAY_STORE_URL: String = "https://play.google.com/store/apps/details?id=com.JEP.escape_the_press"
 
 # Controle interno numérico (comparação real de atualização)
-const CURRENT_VERSION_CODE: int = 41
+const CURRENT_VERSION_CODE: int = 42
 
 # Nome público da versão atual instalada no jogo
-const CURRENT_VERSION_NAME: String = "0.10.40"
+const CURRENT_VERSION_NAME: String = "0.10.41"
 
 @onready var http_request: HTTPRequest = HTTPRequest.new()
 var _current_notes: String = ""
@@ -20,6 +20,8 @@ func _ready() -> void:
 	hide()
 	add_child(http_request)
 	http_request.request_completed.connect(_on_request_completed)
+	
+	# NÃO chama _check_for_updates() aqui; o MainMenu decide quando.
 
 	# --- TEST RÁPIDO ---
 	#_show_update_popup("test", false, "0.11.0")
@@ -28,6 +30,9 @@ func _ready() -> void:
 	canceled.connect(_on_canceled)
 
 	# Inicia a verificação de versão em segundo plano
+	#_check_for_updates()
+
+func start_check() -> void:
 	_check_for_updates()
 
 func _check_for_updates() -> void:

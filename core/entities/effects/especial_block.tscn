@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://dhrgn0kxa85ck"]
+
+[ext_resource type="Texture2D" uid="uid://bw38m72bbc52o" path="res://core/assets/sprites/set_objects/gold_particles.png" id="1_3f05m"]
+
+[sub_resource type="Gradient" id="Gradient_3f05m"]
+colors = PackedColorArray(1, 1, 0.61960787, 1, 1, 1, 1, 0)
+
+[node name="EspecialBlock" type="CPUParticles2D" unique_id=1026332592]
+z_index = 100
+amount = 128
+texture = ExtResource("1_3f05m")
+lifetime = 0.2
+speed_scale = 0.5
+randomness = 1.0
+emission_shape = 3
+emission_rect_extents = Vector2(40, 40)
+direction = Vector2(0, 0)
+spread = 0.0
+gravity = Vector2(0, 0)
+scale_amount_min = 0.03
+scale_amount_max = 0.03
+color_ramp = SubResource("Gradient_3f05m")

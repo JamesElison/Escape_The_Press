@@ -385,9 +385,14 @@ func _physics_process(delta: float) -> void:
 		DemoManager.record_frame(global_position.x, rotation, shot_this_frame)
 		shot_this_frame = false
 
+func _tem_blocos_vivos() -> bool:
+	for bloco in get_tree().get_nodes_in_group("blocks"):
+		if not bloco.is_queued_for_deletion() and not bloco.get("is_being_destroyed"):
+			return true
+	return false
 
 func processing_shoot() -> void:
-	if not can_shoot:
+	if not can_shoot or not _tem_blocos_vivos():
 		return
 
 	shot_this_frame = true
@@ -459,7 +464,7 @@ func processing_shoot() -> void:
 					final_collider.set_mystery(false)
 					var level_node = get_tree().current_scene
 					if level_node and level_node.has_method("trigger_mystery_reward"):
-						level_node.trigger_mystery_reward()
+						level_node.trigger_mystery_reward(final_collider)
 				
 				var b_color = final_collider.block_color
 				
@@ -579,8 +584,10 @@ func spawn_block_on_press_flame(press_node: Node2D, impact_position: Vector2, co
 		container = press_node
 
 	var ref_offset := Vector2.ZERO
-	if container.get_child_count() > 0:
-		ref_offset = container.get_child(0).position
+	for filho in container.get_children():
+		if filho.get("is_moving") == false and not filho.get("droped_block"):
+			ref_offset = filho.position
+			break
 
 	var local_impact = container.to_local(impact_position + Vector2(0, 16.0)) - ref_offset
 

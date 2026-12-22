@@ -2,11 +2,11 @@
 
 [ext_resource type="Script" uid="uid://0ul35sqx5i5c" path="res://core/resources/theme_data.gd" id="1_8ui5x"]
 [ext_resource type="Texture2D" uid="uid://cy0112yu4v81h" path="res://core/assets/background/2_heavy_metal.jpg" id="1_sriwl"]
-[ext_resource type="AudioStream" uid="uid://bewj8m6ilusrm" path="res://core/assets/sounds/level_music/2_heavy_metal_music.wav" id="2_6s551"]
+[ext_resource type="AudioStream" uid="uid://0m8qjdqqo7pu" path="res://core/assets/sounds/level_music/2_heavy_metal_music.ogg" id="2_6s551"]
 [ext_resource type="Texture2D" uid="uid://bwqcaqny881to" path="res://core/assets/background/cards/heavy_metal.jpg" id="3_11qhv"]
-[ext_resource type="AudioStream" uid="uid://dncfevcopd1pi" path="res://core/assets/sounds/level_music/2_heavy_metal_card_view_bgm.wav" id="4_nmf2v"]
+[ext_resource type="AudioStream" uid="uid://xvxh7bvrtngu" path="res://core/assets/sounds/level_music/2_heavy_metal_card_view_bgm.ogg" id="4_nmf2v"]
 [ext_resource type="Texture2D" uid="uid://ce05q3nmg86hl" path="res://core/assets/sprites/set_objects/specific_floor/2_floor_metal_rusted.png" id="4_ubw6s"]
-[ext_resource type="AudioStream" uid="uid://cmoi2dygfh1gs" path="res://core/assets/sounds/level_music/map_2_bgm.wav" id="7_g6ded"]
+[ext_resource type="AudioStream" uid="uid://c6vmcdg5yat2e" path="res://core/assets/sounds/level_music/map_2_bgm.ogg" id="7_g6ded"]
 [ext_resource type="Texture2D" uid="uid://dcyt8t7uktm2c" path="res://core/assets/background/maps/2_heavy_metal/map_heavy_metal.jpg" id="9_6fq7f"]
 
 [resource]

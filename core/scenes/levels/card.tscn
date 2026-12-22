@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://j0dq8igvfq75"]
 
 [ext_resource type="Script" uid="uid://cyp5dpcuyjo7" path="res://core/scripts/card.gd" id="1_fhvbq"]
-[ext_resource type="AudioStream" uid="uid://cfpteh8qcgdoy" path="res://core/assets/sounds/level_music/0_crystal_palace_card_view_bgm.wav" id="2_fhvbq"]
+[ext_resource type="AudioStream" uid="uid://b2rh1nue854x4" path="res://core/assets/sounds/level_music/0_crystal_palace_card_view_bgm.ogg" id="2_fhvbq"]
 [ext_resource type="Texture2D" uid="uid://d2u3lyv86l3p2" path="res://core/assets/background/cards/crystal_palace.jpg" id="3_fhvbq"]
 
 [sub_resource type="Animation" id="Animation_fhvbq"]

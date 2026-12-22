@@ -2,12 +2,12 @@
 
 [ext_resource type="Texture2D" uid="uid://cju1bsskns43r" path="res://core/assets/background/0_crystal_palace.jpg" id="1_p7dvm"]
 [ext_resource type="Script" uid="uid://0ul35sqx5i5c" path="res://core/resources/theme_data.gd" id="1_sy4ww"]
-[ext_resource type="AudioStream" uid="uid://vbfd7s6x6nyq" path="res://core/assets/sounds/level_music/0_crystal_palace_music.wav" id="2_p7dvm"]
+[ext_resource type="AudioStream" uid="uid://b3uexnbuc6vcm" path="res://core/assets/sounds/level_music/0_crystal_palace_music.ogg" id="2_p7dvm"]
 [ext_resource type="Texture2D" uid="uid://d2u3lyv86l3p2" path="res://core/assets/background/cards/crystal_palace.jpg" id="3_4tqud"]
 [ext_resource type="Texture2D" uid="uid://wxp8rdju2jgr" path="res://core/assets/sprites/set_objects/specific_floor/0_floor_glass.png" id="4_4tqud"]
-[ext_resource type="AudioStream" uid="uid://cfpteh8qcgdoy" path="res://core/assets/sounds/level_music/0_crystal_palace_card_view_bgm.wav" id="4_8m6gh"]
+[ext_resource type="AudioStream" uid="uid://b2rh1nue854x4" path="res://core/assets/sounds/level_music/0_crystal_palace_card_view_bgm.ogg" id="4_8m6gh"]
 [ext_resource type="Texture2D" uid="uid://gggx07p3di3k" path="res://core/assets/background/maps/0_crystal_palace/map.png" id="6_8m6gh"]
-[ext_resource type="AudioStream" uid="uid://jpclta405lmg" path="res://core/assets/sounds/level_music/map_0_bgm.wav" id="7_4tqud"]
+[ext_resource type="AudioStream" uid="uid://2rvuida7qj63" path="res://core/assets/sounds/level_music/map_0_bgm.ogg" id="7_4tqud"]
 
 [resource]
 script = ExtResource("1_sy4ww")

@@ -1,6 +1,7 @@
 extends AnimatableBody2D
 
 const BLOCK_SCENE = preload("res://core/entities/enemies/block.tscn")
+const ESPECIAL_BLOCK = preload("res://core/entities/effects/especial_block.tscn")
 const GRID_SIZE: float = 64.0
 const PARTICLES_SCENE = preload("res://core/entities/effects/block_explosion_particles.tscn")
 const BLOCK_ANIMATIONS_SCENE = preload("res://core/entities/effects/block_animations.tscn")
@@ -9,7 +10,7 @@ var affected_block: bool = false: set = set_affected_block
 var droped_block: bool = false: set = set_droped_block
 var animate_on_press_hit: bool = false
 var block_color: int = -1: set = set_block_color
-
+var is_moving: bool = false
 var has_landed: bool = false
 var is_being_destroyed: bool = false
 var is_mystery_active: bool = false
@@ -32,6 +33,7 @@ var spawn_position: Vector2
 
 # Referência dinâmica opcional para o AnimatedSprite2D interno do bloco (se o tema usar)
 var animated_block_node: AnimatedSprite2D = null
+var especial_instance: Node2D = null
 
 const COLOR_FILENAMES = [
 	"red_block.png", "green_block.png", "blue_block.png", "white_block.png",
@@ -90,6 +92,20 @@ func set_block_color(val: int) -> void:
 				var tex_path = get_block_texture_path(val)
 				if ResourceLoader.exists(tex_path):
 					block_sprite.texture = load(tex_path)
+	if is_node_ready():
+		_update_especial_block()
+
+func _update_especial_block() -> void:
+	var precisa: bool = block_color in [3, 7] and not is_being_destroyed  # 3 = branco, 7 = preto
+
+	if precisa and not is_instance_valid(especial_instance):
+		especial_instance = ESPECIAL_BLOCK.instantiate()
+		add_child(especial_instance)
+		especial_instance.position = Vector2.ZERO
+		especial_instance.z_index = 1  # desenha por cima do sprite do bloco
+	elif not precisa and is_instance_valid(especial_instance):
+		especial_instance.queue_free()
+		especial_instance = null
 
 func _setup_animated_block_visuals(color_idx: int) -> void:
 	if not animated_block_node:
@@ -130,6 +146,7 @@ func especific_fx() -> void:
 		fluid_fx.show()
 	else:
 		fluid_fx.hide()
+
 
 func set_mystery(active: bool) -> void:
 	is_mystery_active = active
@@ -226,6 +243,8 @@ func destroy_with_delay() -> void:
 	if is_being_destroyed:
 		return
 	is_being_destroyed = true
+	
+	_update_especial_block()
 	
 	coin_anim.play("coin_addition")
 	
@@ -404,9 +423,11 @@ func trigger_column_rise(from_position: Vector2) -> void:
 				collider.apply_upward_gravity()
 
 func apply_upward_gravity() -> void:
+	while is_moving:
+		await get_tree().physics_frame
 	if is_being_destroyed or droped_block:
 		return
-		
+
 	var space_state = get_world_2d().direct_space_state
 	var query = PhysicsPointQueryParameters2D.new()
 	query.position = global_position + Vector2.UP * GRID_SIZE
@@ -422,15 +443,18 @@ func apply_upward_gravity() -> void:
 			break
 			
 	if space_above_free:
-		var tween = create_tween()
+		is_moving = true
+		var tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 		tween.tween_property(self, "position:y", position.y - GRID_SIZE, 0.12)
 		await tween.finished
+		is_moving = false
+		var nova_posicao = global_position
 		
 		if block_move_down_sound:
 			await get_tree().create_timer(0.10).timeout
 			block_move_down_sound.play()
 		
-		trigger_column_rise(global_position + Vector2.DOWN * GRID_SIZE)
+		trigger_column_rise(nova_posicao + Vector2.DOWN * GRID_SIZE)
 		apply_upward_gravity()
 	else:
 		check_top_match()
@@ -533,28 +557,28 @@ func _get_matching_block_at(target_pos: Vector2, space_state: PhysicsDirectSpace
 	return null
 
 func shift_down() -> void:
-	if is_being_destroyed:
+	while is_moving:
+		await get_tree().physics_frame
+	if is_being_destroyed or droped_block:
 		return
+	is_moving = true
 
-	# Direciona a penalidade para a conta provisória da partida
 	GameManager.remove_match_coins(10)
 
 	if block_move_down_sound:
 		await get_tree().create_timer(0.10).timeout
 		block_move_down_sound.play()
-		
+
 	play_impact_animation()
 	coin_anim.play("coin_subtraction")
 
-	var target_y = position.y + GRID_SIZE
-	var tween = create_tween()
-	tween.set_trans(Tween.TRANS_QUAD)
-	tween.set_ease(Tween.EASE_OUT)
-	tween.tween_property(self, "position:y", target_y, 0.15)
-	
+	var tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, "position:y", position.y + GRID_SIZE, 0.15)
 	await tween.finished
-	await get_tree().create_timer(0.05).timeout
+	is_moving = false
 
+	await get_tree().create_timer(0.05).timeout
 	check_line_matches()
 	notify_neighbors_to_check()
 

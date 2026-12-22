@@ -102,7 +102,7 @@ func _physics_process(delta: float) -> void:
 				collider.set_mystery(false)
 				var level_node = get_tree().current_scene
 				if level_node and level_node.has_method("trigger_mystery_reward"):
-					level_node.trigger_mystery_reward()
+					level_node.trigger_mystery_reward(collider)
 			
 			var b_color = collider.block_color
 			
@@ -203,8 +203,10 @@ func spawn_block_on_press(press_node: Node2D, impact_position: Vector2) -> void:
 		container = press_node
 
 	var ref_offset := Vector2.ZERO
-	if container.get_child_count() > 0:
-		ref_offset = container.get_child(0).position
+	for filho in container.get_children():
+		if filho.get("is_moving") == false and not filho.get("droped_block"):
+			ref_offset = filho.position
+			break
 
 	var local_impact = container.to_local(impact_position + Vector2(0, 16.0)) - ref_offset
 

@@ -1,0 +1,71 @@
+[gd_scene format=3 uid="uid://dsi2ei0tu0efo"]
+
+[ext_resource type="FontFile" uid="uid://dnnkj3n1uuckt" path="res://core/assets/fonts/Xolonium-Regular.ttf" id="1_nxt2t"]
+[ext_resource type="Script" uid="uid://rbgxop7plae5" path="res://core/scripts/singletons/privacy_checker.gd" id="2_nxt2t"]
+
+[sub_resource type="Theme" id="Theme_0jp4f"]
+default_font = ExtResource("1_nxt2t")
+default_font_size = 28
+
+[node name="PrivacyChecker" type="ConfirmationDialog" unique_id=1010853168]
+oversampling_override = 1.0
+title = "BEFORE_PLAYING"
+position = Vector2i(104, 36)
+size = Vector2i(512, 600)
+visible = true
+max_size = Vector2i(512, 720)
+theme = SubResource("Theme_0jp4f")
+ok_button_text = "CONTINUE"
+dialog_autowrap = true
+cancel_button_text = "DECLINE"
+script = ExtResource("2_nxt2t")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1345009877]
+custom_minimum_size = Vector2(560, 256)
+custom_maximum_size = Vector2(512, -1)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 8.0
+offset_bottom = -61.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HBoxContainerPrivacy" type="HBoxContainer" parent="VBoxContainer" unique_id=783664883]
+custom_minimum_size = Vector2(0, 256)
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="CheckBox" type="CheckBox" parent="VBoxContainer/HBoxContainerPrivacy" unique_id=201865909]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="RichTextLabel" type="RichTextLabel" parent="VBoxContainer/HBoxContainerPrivacy" unique_id=2124512746]
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+autowrap_trim_flags = 0
+vertical_alignment = 1
+
+[node name="HBoxContainerTerms" type="HBoxContainer" parent="VBoxContainer" unique_id=109127325]
+custom_minimum_size = Vector2(0, 256)
+layout_mode = 2
+size_flags_vertical = 8
+
+[node name="CheckBox" type="CheckBox" parent="VBoxContainer/HBoxContainerTerms" unique_id=894801562]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+text = "
+"
+
+[node name="RichTextLabel" type="RichTextLabel" parent="VBoxContainer/HBoxContainerTerms" unique_id=1813388156]
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+vertical_alignment = 1
