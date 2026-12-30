@@ -94,7 +94,6 @@ libraries/ = SubResource("AnimationLibrary_cj4s1")
 
 [node name="JEPLogo" type="Sprite2D" parent="." unique_id=844123103]
 self_modulate = Color(1, 1, 1, 0)
-texture_filter = 4
+texture_filter = 2
 position = Vector2(360, 640)
-scale = Vector2(0.4, 0.4)
 texture = ExtResource("2_v0206")

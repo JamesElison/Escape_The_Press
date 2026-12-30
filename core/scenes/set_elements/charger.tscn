@@ -1,18 +1,22 @@
 [gd_scene format=3 uid="uid://uj3irgw3oyb4"]
 
 [ext_resource type="Script" uid="uid://d3mb28lcvaycf" path="res://core/scripts/charger.gd" id="1_3gdcb"]
-[ext_resource type="Texture2D" uid="uid://m0ltsxog2ypj" path="res://core/assets/sprites/set_objects/charger.png" id="1_y8x7j"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_k6ly5"]
 size = Vector2(16, 16)
 
-[node name="Charger" type="Node2D" unique_id=1260939654]
+[node name="Charger" type="Node2D" unique_id=1950901492]
+z_index = 80
 script = ExtResource("1_3gdcb")
 
-[node name="ChargerSprite" type="Sprite2D" parent="." unique_id=1032307856]
-visible = false
-scale = Vector2(2, 2)
-texture = ExtResource("1_y8x7j")
+[node name="ChargerRect" type="ColorRect" parent="." unique_id=1310587288]
+modulate = Color(1, 1, 1, 0.49803922)
+custom_minimum_size = Vector2(110, 170)
+offset_left = -55.0
+offset_top = -140.0
+offset_right = 55.0
+offset_bottom = 30.0
+color = Color(0.16565603, 0.16565657, 0.16565636, 1)
 
 [node name="ChargerExitArea" type="Area2D" parent="." unique_id=1276996707]
 collision_layer = 0
@@ -24,9 +28,12 @@ scale = Vector2(2, 2)
 shape = SubResource("RectangleShape2D_k6ly5")
 
 [node name="ChargerMarker1" type="Marker2D" parent="." unique_id=741308728]
+z_index = 1
 
 [node name="ChargerMarker2" type="Marker2D" parent="." unique_id=346315255]
+z_index = 1
 position = Vector2(0, -50)
 
 [node name="ChargerMarker3" type="Marker2D" parent="." unique_id=1862478483]
+z_index = 1
 position = Vector2(0, -100)

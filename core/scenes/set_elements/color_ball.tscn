@@ -115,6 +115,7 @@ collision_mask = 2
 script = ExtResource("1_f3e34")
 
 [node name="ColorBallSprite" type="Sprite2D" parent="." unique_id=321671957]
+texture_filter = 4
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_vdjw8")
 

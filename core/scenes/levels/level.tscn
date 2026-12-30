@@ -828,10 +828,6 @@ shape = SubResource("RectangleShape2D_1a3xw")
 position = Vector2(750, 1164)
 shape = SubResource("RectangleShape2D_t4y2j")
 
-[node name="Charger" parent="." unique_id=1260939654 instance=ExtResource("20_phf7h")]
-position = Vector2(689, 47)
-rotation = 4.712389
-
 [node name="FxCrystalPalace" type="Node2D" parent="." unique_id=1335308552]
 visible = false
 
@@ -1077,6 +1073,13 @@ metadata/_edit_use_anchors_ = true
 
 [node name="WinnerMessageMarker" type="Marker2D" parent="." unique_id=1087818131]
 position = Vector2(360, 516)
+
+[node name="Charger" parent="." unique_id=1260939654 instance=ExtResource("20_phf7h")]
+z_index = 0
+texture_filter = 4
+position = Vector2(672, 36)
+rotation = -1.5707964
+metadata/_edit_use_anchors_ = true
 
 [connection signal="timeout" from="LevelStartTimer" to="." method="_on_level_start_timer_timeout"]
 [connection signal="timeout" from="WarningPiepTimer" to="." method="_on_warning_piep_timer_timeout"]
