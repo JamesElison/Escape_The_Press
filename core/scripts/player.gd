@@ -17,6 +17,8 @@ const SPEED = 1000.0
 @export var rotation_speed: float = 0.1
 @export var max_rotation_degrees: float = 75.0
 @export var shoot_cooldown: float = 0.9 # Tempo mínimo entre um tiro e outro (trava anti-rajada)
+@export var flame_duration: float = 0.5
+@export var flame_cooldown: float = 0.2
 
 const BALL_COLORS: Array[Color] = [
 	Color(0.95, 0.2, 0.2),   # 0: Red
@@ -521,13 +523,12 @@ func processing_shoot() -> void:
 							final_collider.shift_down()
 
 		# Duração total da chama
-		await get_tree().create_timer(0.8).timeout
+		await get_tree().create_timer(flame_duration).timeout
 		stop_flame()
-		
+
 		reset_rotation()
 
-		var timer = get_tree().create_timer(shoot_cooldown)
-		await timer.timeout
+		await get_tree().create_timer(flame_cooldown).timeout
 		can_shoot = true
 		return
 	

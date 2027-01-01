@@ -10,13 +10,25 @@ const MAIN_MENU_PATH := "res://core/scenes/set_elements/main_menu.tscn"
 func _ready() -> void:
 	ResourceLoader.load_threaded_request(MAIN_MENU_PATH)
 
-	if card_fade_anim:
-		card_fade_anim.play("fade_in")
-		await get_tree().create_timer(4.0).timeout
+	card_fade_anim.play("fade_in")
+	await get_tree().create_timer(4.0).timeout
 
-		card_fade_anim.play("fade_out")
-		await card_fade_anim.animation_finished
-		get_tree().change_scene_to_file("res://core/scenes/set_elements/main_menu.tscn")
+	# Espera o menu terminar de carregar antes de escurecer a tela
+	var status := ResourceLoader.load_threaded_get_status(MAIN_MENU_PATH)
+	while status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		await get_tree().process_frame
+		status = ResourceLoader.load_threaded_get_status(MAIN_MENU_PATH)
+
+	if status != ResourceLoader.THREAD_LOAD_LOADED:
+		push_error("JEP: falha ao carregar o menu. Status: %d" % status)
+		get_tree().change_scene_to_file(MAIN_MENU_PATH)
+		return
+
+	var menu_scene: PackedScene = ResourceLoader.load_threaded_get(MAIN_MENU_PATH)
+
+	card_fade_anim.play("fade_out")
+	await card_fade_anim.animation_finished
+	get_tree().change_scene_to_packed(menu_scene)
 
 	#var status := ResourceLoader.load_threaded_get_status(MAIN_MENU_PATH)
 	#var menu_scene: PackedScene

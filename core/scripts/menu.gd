@@ -768,5 +768,12 @@ func _on_exit_button_pressed() -> void:
 	GameManager.save_game_data()
 	if menu_music and menu_music.playing:
 		AudioManager.stop_with_fade_out(menu_music, 1.0)
-	await menu_button_sound.finished
-	get_tree().quit()
+	
+	# Espera curta para o som do clique (não depende do sinal "finished")
+	await get_tree().create_timer(0.3, true).timeout
+	
+	if OS.get_name() == "Android" and Engine.has_singleton("AndroidRuntime"):
+		var activity = Engine.get_singleton("AndroidRuntime").getActivity()
+		activity.finishAndRemoveTask()
+	else:
+		get_tree().quit()
